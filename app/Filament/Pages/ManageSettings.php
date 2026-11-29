@@ -106,10 +106,15 @@ class ManageSettings extends Page
                     ]),
 
                 Section::make('Contact details')
-                    ->description('Shown on the Contact page and footer. Contact form messages are emailed here.')
+                    ->description('Shown on the Contact page and footer.')
                     ->columns(2)
                     ->schema([
-                        TextInput::make('contact_email')->email()->required(),
+                        TextInput::make('contact_email')->email()->required()
+                            ->helperText('Public address customers see and write to.'),
+                        TextInput::make('notification_email')
+                            ->label('Notification email')
+                            ->email()
+                            ->helperText('Contact form messages, price enquiries and new orders are emailed here. Not shown on the site. Leave empty to use the contact email.'),
                         TextInput::make('contact_phone')->tel(),
                         TextInput::make('contact_whatsapp')
                             ->label('WhatsApp number')

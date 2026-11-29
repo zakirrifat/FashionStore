@@ -66,7 +66,7 @@ class EnquiryController extends Controller
 
         // Tell the shop. A mail failure must not lose the request — it's already saved and shown in admin.
         // Sent after the reply reaches the visitor, so they don't wait for the mail server.
-        $to = Setting::get('contact_email');
+        $to = Setting::notificationEmail();
         if (filled($to)) {
             defer(function () use ($to, $enquiry) {
                 try {

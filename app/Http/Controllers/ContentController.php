@@ -77,7 +77,7 @@ class ContentController extends Controller
                     .($message->order_number ? "Order: {$message->order_number}\n" : '')
                     ."\n{$message->message}\n\nView in admin: ".url('/admin/contact-messages'),
                     function ($mail) use ($message) {
-                        $mail->to(Setting::get('contact_email'))->subject('Contact form: '.$message->subject);
+                        $mail->to(Setting::notificationEmail())->subject('Contact form: '.$message->subject);
                         if ($message->email) {
                             $mail->replyTo($message->email, $message->name);
                         }

@@ -119,6 +119,29 @@ class PriceEnquiryTest extends TestCase
         });
     }
 
+    public function test_shop_alert_goes_to_the_notification_email_when_set(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        \App\Models\Setting::saveMany(['contact_email' => 'info@shop.test', 'notification_email' => 'admin@shop.test']);
+        $product = $this->product();
+
+        $this->postJson('/enquiry', ['product_id' => $product->id, 'name' => 'Nadia', 'phone' => '+27 82 123 4567'])->assertOk();
+
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\NewPriceEnquiry::class, fn ($mail) => $mail->hasTo('admin@shop.test') && ! $mail->hasTo('info@shop.test'));
+    }
+
+    public function test_notification_email_falls_back_to_the_contact_email(): void
+    {
+        \App\Models\Setting::saveMany(['contact_email' => 'info@shop.test', 'notification_email' => '']);
+        $this->assertSame('info@shop.test', \App\Models\Setting::notificationEmail());
+
+        \App\Models\Setting::saveMany(['notification_email' => null]);
+        $this->assertSame('info@shop.test', \App\Models\Setting::notificationEmail());
+
+        \App\Models\Setting::saveMany(['notification_email' => 'admin@shop.test']);
+        $this->assertSame('admin@shop.test', \App\Models\Setting::notificationEmail());
+    }
+
     public function test_request_is_saved_even_if_the_email_fails(): void
     {
         \App\Models\Setting::saveMany(['contact_email' => 'owner@shop.test']);
