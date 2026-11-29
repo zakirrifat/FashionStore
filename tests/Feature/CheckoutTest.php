@@ -105,6 +105,16 @@ class CheckoutTest extends TestCase
 
     /* ───── Checkout ───── */
 
+    public function test_new_order_alert_goes_to_the_notification_email_when_set(): void
+    {
+        Setting::saveMany(['notification_email' => 'alerts@example.com']);
+        $this->addToBag($this->medium, 1);
+
+        $this->post('/checkout', $this->address());
+
+        Mail::assertSent(NewOrderForShop::class, fn ($m) => $m->hasTo('alerts@example.com') && ! $m->hasTo('shop@example.com'));
+    }
+
     public function test_guest_checkout_in_south_africa(): void
     {
         $this->addToBag($this->medium, 2);   // 2 × R1 150 = R2 300 → free standard delivery

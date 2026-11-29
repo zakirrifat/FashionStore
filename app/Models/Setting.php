@@ -39,6 +39,14 @@ class Setting extends Model
         return static::allValues()[$key] ?? $default;
     }
 
+    /** Where shop alerts (contact form, price enquiries, new orders) are emailed: the notification email, or the public contact email if none is set. */
+    public static function notificationEmail(): ?string
+    {
+        $email = static::get('notification_email');
+
+        return filled($email) ? $email : static::get('contact_email');
+    }
+
     public static function saveMany(array $values, ?string $logDescription = null): void
     {
         $before = static::allValues();
