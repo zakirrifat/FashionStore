@@ -179,6 +179,8 @@ class ManageSettings extends Page
                     ->description('Full links. Leave empty to hide.')
                     ->columns(3)
                     ->schema([
+                        TextInput::make('social_linkedin')->label('LinkedIn')->url()
+                            ->helperText('Company page — the first place many international buyers check.'),
                         TextInput::make('social_instagram')->label('Instagram')->url(),
                         TextInput::make('social_facebook')->label('Facebook')->url(),
                         TextInput::make('social_tiktok')->label('TikTok')->url(),
@@ -207,6 +209,15 @@ class ManageSettings extends Page
                             ->maxLength(160)
                             ->rows(3)
                             ->helperText('The grey text under the link in Google — about 120–160 characters.'),
+                        TextInput::make('seo_brand_name')
+                            ->label('Company name for search engines')
+                            ->maxLength(80)
+                            ->helperText('How the name is written in Google results, e.g. "OMR TEX Fashions". The logo on the site is not changed.'),
+                        Textarea::make('seo_alternate_names')
+                            ->label('Other names people search for')
+                            ->rows(2)
+                            ->maxLength(500)
+                            ->helperText('Separate with commas, e.g. OMR TEX, OMRTex Fashions. Helps Google link these spellings to this website.'),
                     ]),
             ]);
     }

@@ -41,6 +41,9 @@ return [
         'payment_instructions' => '', // shown after ordering and in the confirmation email (e.g. bank details)
         // Search engines: home page title (the whole title, store name included) and the default description.
         'seo_home_title' => 'OMR TEX Fashions – Apparel Sourcing & Supply from Bangladesh',
+        'seo_brand_name' => 'OMR TEX Fashions',            // how the name is written in Google (the logo/wordmark stays APP_NAME)
+        'seo_alternate_names' => 'OMR TEX, OMR Tex Fashions, OMRTex Fashions, OMR Textile Fashions', // other spellings people search for
+        'seo_country_code' => 'BD',                         // where the company is based (ISO code)
         'seo_description' => 'Bangladesh-based apparel sourcing partner and wholesale garment supplier for international buyers: sweaters, knitwear, denim, ready stock and stock lots.',
 
         // Short lines under the "Ask for price" button.
@@ -50,6 +53,7 @@ return [
         ],
         'shipping_returns' => 'Delivery in 2–5 working days within South Africa. International shipping available. Free returns within 14 days.',
 
+        'social_linkedin' => '',
         'social_instagram' => '',
         'social_facebook' => '',
         'social_tiktok' => '',

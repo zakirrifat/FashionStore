@@ -34,7 +34,7 @@
         'description' => strip_tags((string) $product->description),
         'image' => $images->map(fn ($i) => $i->url(1200))->values(),
         'color' => $colour->name,
-        'brand' => ['@type' => 'Brand', 'name' => config('app.name')],
+        'brand' => ['@type' => 'Brand', 'name' => ($settings['seo_brand_name'] ?? null) ?: config('app.name')],
         'url' => $product->url($colour),
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>{{-- HEX_* flags: text like "</script>" can't end the block early --}}
 @endpush

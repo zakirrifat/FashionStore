@@ -106,6 +106,53 @@ class SeoTest extends TestCase
         $this->assertSame('Written by the admin.', \App\Models\Setting::get('seo_description'));
     }
 
+    /** The JSON-LD block on a page, decoded. */
+    private function jsonLd(string $html): array
+    {
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        $this->assertNotEmpty($m, 'page should have a JSON-LD block');
+
+        return json_decode($m[1], true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function test_home_page_describes_the_company_for_search_engines(): void
+    {
+        \App\Models\Setting::saveMany([
+            'contact_email' => 'info@omrtexfashions.com',
+            'contact_whatsapp' => '+880 1700 000000',
+            'contact_address' => "House 1, Road 2\nDhaka",
+            'social_linkedin' => 'https://www.linkedin.com/company/omrtex',
+            'social_facebook' => 'https://facebook.com/omrtex',
+            'seo_alternate_names' => "OMR TEX, OMRTex Fashions,\nomr tex, OMR TEX Fashions",
+        ]);
+
+        $data = $this->jsonLd($this->get('/')->assertOk()->getContent());
+        [$org, $site] = $data['@graph'];
+
+        $this->assertSame('Organization', $org['@type']);
+        $this->assertSame('OMR TEX Fashions', $org['name']);
+        $this->assertSame(['OMR TEX', 'OMRTex Fashions'], $org['alternateName']); // duplicates and the main name dropped
+        $this->assertSame('Worldwide', $org['areaServed']);
+        $this->assertSame(['@type' => 'PostalAddress', 'streetAddress' => 'House 1, Road 2, Dhaka', 'addressCountry' => 'BD'], $org['address']);
+        $this->assertSame(['https://www.linkedin.com/company/omrtex', 'https://facebook.com/omrtex'], $org['sameAs']);
+        $this->assertSame('+880 1700 000000', $org['contactPoint'][0]['telephone']);
+
+        $this->assertSame('WebSite', $site['@type']);
+        $this->assertSame('OMR TEX Fashions', $site['name']);
+        $this->assertSame($org['@id'], $site['publisher']['@id']);
+    }
+
+    public function test_company_data_is_only_on_the_home_page_and_cannot_break_out(): void
+    {
+        \App\Models\Setting::saveMany(['seo_alternate_names' => '</script><script>alert(1)</script>']);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('<script>alert(1)', $html);
+        $this->assertSame('</script><script>alert(1)</script>', $this->jsonLd($html)['@graph'][0]['alternateName'][0]);
+
+        $this->get('/contact')->assertOk()->assertDontSee('"@type":"Organization"', false);
+    }
+
     public function test_robots_txt_points_to_sitemap(): void
     {
         $robots = file_get_contents(public_path('robots.txt'));

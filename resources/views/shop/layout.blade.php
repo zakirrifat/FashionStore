@@ -29,8 +29,12 @@
     @if (! $__env->yieldPushContent('head') || ! str_contains($__env->yieldPushContent('head'), 'og:image'))
         @if ($og = \App\Support\Brand::url('og'))<meta property="og:image" content="{{ $og }}">@endif
     @endif
-    <meta property="og:site_name" content="{{ config('app.name') }}">
+    <meta property="og:site_name" content="{{ ($settings['seo_brand_name'] ?? null) ?: config('app.name') }}">
     <meta property="og:title" content="{{ $homeTitle ?: ($pageTitle ?: config('app.name')) }}">
+    @if (request()->routeIs('shop.home'))
+        {{-- Company and website details for Google (name, other spellings, logo, contacts, social profiles) --}}
+        <script type="application/ld+json">{!! \App\Support\SeoSchema::toJson(\App\Support\SeoSchema::home($settings)) !!}</script>
+    @endif
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -239,6 +243,7 @@
 @unless ($minimal)
 @php
     $socials = collect([
+        'LinkedIn' => $settings['social_linkedin'] ?? null,
         'Instagram' => $settings['social_instagram'] ?? null, 'Facebook' => $settings['social_facebook'] ?? null,
         'TikTok' => $settings['social_tiktok'] ?? null, 'X' => $settings['social_x'] ?? null,
         'YouTube' => $settings['social_youtube'] ?? null, 'Pinterest' => $settings['social_pinterest'] ?? null,
