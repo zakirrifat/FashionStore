@@ -3,7 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{ trim($__env->yieldContent('title')) ? trim($__env->yieldContent('title')).' – ' : '' }}{{ config('app.name') }}</title>
+    @php
+        $pageTitle = trim($__env->yieldContent('title'));
+        $homeTitle = request()->routeIs('shop.home') ? trim((string) ($settings['seo_home_title'] ?? '')) : '';
+        $fullTitle = $homeTitle ?: ($pageTitle ? $pageTitle.' – ' : '').config('app.name');
+    @endphp
+    <title>{{ $fullTitle }}</title>
     <meta name="description" content="@yield('description', $settings['seo_description'] ?? '')">
     <link rel="canonical" href="{{ url()->current() }}">
     {{-- Search results, sign-in and personal pages stay out of search engines (checkout and order pages add their own) --}}
@@ -25,7 +30,7 @@
         @if ($og = \App\Support\Brand::url('og'))<meta property="og:image" content="{{ $og }}">@endif
     @endif
     <meta property="og:site_name" content="{{ config('app.name') }}">
-    <meta property="og:title" content="{{ trim($__env->yieldContent('title')) ?: config('app.name') }}">
+    <meta property="og:title" content="{{ $homeTitle ?: ($pageTitle ?: config('app.name')) }}">
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

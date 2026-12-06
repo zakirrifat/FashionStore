@@ -68,6 +68,44 @@ class SeoTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('noindex', false);
     }
 
+    public function test_home_page_uses_seo_title_and_description_from_settings(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('<title>OMR TEX Fashions – Apparel Sourcing &amp; Supply from Bangladesh</title>', false)
+            ->assertSee('Bangladesh-based apparel sourcing partner and wholesale garment supplier', false);
+
+        \App\Models\Setting::saveMany(['seo_home_title' => 'Custom Home Title', 'seo_description' => 'Custom description.']);
+        \Illuminate\Support\Once::flush(); // settings are memoised per request; a new request in the same test needs a fresh copy
+
+        $this->get('/')->assertOk()
+            ->assertSee('<title>Custom Home Title</title>', false)
+            ->assertSee('<meta property="og:title" content="Custom Home Title">', false)
+            ->assertSee('<meta name="description" content="Custom description.">', false);
+
+        // Other pages keep "Page – Store name".
+        $this->get('/contact')->assertOk()->assertSee('<title>Contact us – '.config('app.name').'</title>', false);
+    }
+
+    public function test_empty_home_title_falls_back_to_store_name(): void
+    {
+        \App\Models\Setting::saveMany(['seo_home_title' => '']);
+
+        $this->get('/')->assertOk()->assertSee('<title>'.e(config('app.name')).'</title>', false);
+    }
+
+    public function test_old_placeholder_description_is_replaced_by_migration(): void
+    {
+        \App\Models\Setting::saveMany(['seo_description' => 'Shop the official online store.']);
+
+        (require database_path('migrations/2026_12_06_000001_update_default_seo_description.php'))->up();
+
+        $this->assertSame(config('shop.defaults.seo_description'), \App\Models\Setting::get('seo_description'));
+
+        \App\Models\Setting::saveMany(['seo_description' => 'Written by the admin.']);
+        (require database_path('migrations/2026_12_06_000001_update_default_seo_description.php'))->up();
+        $this->assertSame('Written by the admin.', \App\Models\Setting::get('seo_description'));
+    }
+
     public function test_robots_txt_points_to_sitemap(): void
     {
         $robots = file_get_contents(public_path('robots.txt'));

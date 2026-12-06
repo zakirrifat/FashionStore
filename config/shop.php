@@ -39,7 +39,9 @@ return [
         'vat_free_exports' => true,   // orders shipped outside South Africa pay prices without VAT
         'gift_wrap_price' => 0,       // cents; 0 = free
         'payment_instructions' => '', // shown after ordering and in the confirmation email (e.g. bank details)
-        'seo_description' => 'Shop the official online store.',
+        // Search engines: home page title (the whole title, store name included) and the default description.
+        'seo_home_title' => 'OMR TEX Fashions – Apparel Sourcing & Supply from Bangladesh',
+        'seo_description' => 'Bangladesh-based apparel sourcing partner and wholesale garment supplier for international buyers: sweaters, knitwear, denim, ready stock and stock lots.',
 
         // Short lines under the "Ask for price" button.
         'product_notes' => [

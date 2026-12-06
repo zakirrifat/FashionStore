@@ -193,7 +193,20 @@ class ManageSettings extends Page
                         TextInput::make('country_label')->label('Country / currency label')->placeholder('South Africa (ZAR)'),
                         TextInput::make('low_stock_threshold')->label('Low-stock alert at (units per size)')
                             ->numeric()->integer()->minValue(0)->maxValue(100)->required(),
-                        Textarea::make('seo_description')->label('Default search-engine description')->maxLength(160)->rows(2),
+                    ]),
+
+                Section::make('Search engines (SEO)')
+                    ->description('What Google shows for the home page. Other pages use their own SEO fields, and fall back to the description below.')
+                    ->schema([
+                        TextInput::make('seo_home_title')
+                            ->label('Home page title')
+                            ->maxLength(70)
+                            ->helperText('The blue link in Google. Start with the store name, then what you do — about 50–65 characters. Leave empty to show just the store name.'),
+                        Textarea::make('seo_description')
+                            ->label('Home page / default description')
+                            ->maxLength(160)
+                            ->rows(3)
+                            ->helperText('The grey text under the link in Google — about 120–160 characters.'),
                     ]),
             ]);
     }
