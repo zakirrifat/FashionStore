@@ -228,7 +228,7 @@
                     @endif
                     <div x-data="{ o: false }" class="border-b border-line">
                         <button type="button" @click="o = !o" class="w-full py-5 flex justify-between label" :aria-expanded="o">
-                            Shipping &amp; returns <span class="transition-transform duration-500" :class="o && 'rotate-45'">+</span>
+                            Shipping &amp; orders <span class="transition-transform duration-500" :class="o && 'rotate-45'">+</span>
                         </button>
                         <div x-show="o" x-collapse.duration.500ms x-cloak>
                             <div class="pb-6 text-mute">

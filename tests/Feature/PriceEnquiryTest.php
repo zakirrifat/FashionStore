@@ -63,13 +63,13 @@ class PriceEnquiryTest extends TestCase
             ['type' => 'products', 'data' => ['title' => 'On Sale Now', 'source' => 'sale']],
         ]]);
 
-        $this->get('/')->assertOk()->assertSee('Featured')->assertDontSee('On Sale Now')->assertDontSee('R 999')->assertDontSee('>Sale<', false);
-        $this->get('/p/linen-shirt')->assertOk()->assertDontSee('R 999')->assertDontSee('R 1 500 ')->assertDontSee('"price"', false);
-        $this->get('/search?q=linen')->assertOk()->assertSee('Linen Shirt')->assertDontSee('R 999')->assertDontSee('Price: low');
+        $this->get('/')->assertOk()->assertSee('Featured')->assertDontSee('On Sale Now')->assertDontSee('$999')->assertDontSee('>Sale<', false);
+        $this->get('/p/linen-shirt')->assertOk()->assertDontSee('$999')->assertDontSee('$1,500 ')->assertDontSee('"price"', false);
+        $this->get('/search?q=linen')->assertOk()->assertSee('Linen Shirt')->assertDontSee('$999')->assertDontSee('Price: low');
         $this->getJson('/search/suggest?q=linen')->assertOk()->assertJsonMissingPath('results.0.price')->assertJsonPath('results.0.colour', 'Black');
 
         $this->post('/wishlist/toggle', ['product_id' => $product->id, 'colour_id' => $product->colours->first()->id]);
-        $this->get('/wishlist')->assertOk()->assertSee('Ask for price')->assertDontSee('R 999');
+        $this->get('/wishlist')->assertOk()->assertSee('Ask for price')->assertDontSee('$999');
     }
 
     public function test_price_sorting_is_ignored(): void

@@ -97,7 +97,7 @@ class ManageSettings extends Page
                     ->schema([
                         Toggle::make('announcement_enabled')->label('Show announcement bar')->columnSpanFull(),
                         TextInput::make('announcement_text')
-                            ->placeholder('Free delivery on orders over R 1 500')
+                            ->placeholder('Ready-stock sweaters available now — ask for prices')
                             ->maxLength(150)
                             ->required(fn (Get $get) => (bool) $get('announcement_enabled')),
                         TextInput::make('announcement_link')
@@ -119,10 +119,10 @@ class ManageSettings extends Page
                         TextInput::make('contact_whatsapp')
                             ->label('WhatsApp number')
                             ->tel()
-                            ->placeholder('+27 82 123 4567')
+                            ->placeholder('+880 1712 345678')
                             ->helperText('With country code. Shown on the Contact page so customers can message you on WhatsApp. Leave empty to hide.')
                             ->regex('/^\+[\d\s()-]{7,20}$/')
-                            ->validationMessages(['regex' => 'Start with + and the country code, e.g. +27 82 123 4567.']),
+                            ->validationMessages(['regex' => 'Start with + and the country code, e.g. +880 1712 345678.']),
                         TextInput::make('contact_hours')->label('Opening hours'),
                         Textarea::make('contact_address')->label('Address')->rows(3),
                         FileUpload::make('contact_background')
@@ -169,7 +169,7 @@ class ManageSettings extends Page
                             ->helperText('Orders are numbered like OMR-100001.'),
                         TextInput::make('vat_rate')->label('VAT rate (%)')->numeric()->integer()->minValue(0)->maxValue(30)->required(),
                         Toggle::make('vat_free_exports')->label('Remove VAT for orders shipped outside South Africa')->inline(false),
-                        TextInput::make('gift_wrap_price')->label('Gift wrapping price')->prefix('R')->numeric()->minValue(0)
+                        TextInput::make('gift_wrap_price')->label('Gift wrapping price')->prefix('$')->numeric()->minValue(0)
                             ->helperText('0 = free')
                             ->formatStateUsing(fn ($state) => $state === null ? 0 : $state / 100)
                             ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100)),
@@ -192,7 +192,7 @@ class ManageSettings extends Page
                 Section::make('General')
                     ->columns(2)
                     ->schema([
-                        TextInput::make('country_label')->label('Country / currency label')->placeholder('South Africa (ZAR)'),
+                        TextInput::make('country_label')->label('Country / currency label')->placeholder('Bangladesh (USD)'),
                         TextInput::make('low_stock_threshold')->label('Low-stock alert at (units per size)')
                             ->numeric()->integer()->minValue(0)->maxValue(100)->required(),
                     ]),

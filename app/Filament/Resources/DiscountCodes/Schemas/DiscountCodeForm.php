@@ -28,12 +28,12 @@ class DiscountCodeForm
                     ->suffixAction(\Filament\Actions\Action::make('generate')->icon('heroicon-o-sparkles')
                         ->action(fn (\Filament\Schemas\Components\Utilities\Set $set) => $set('code', Str::upper(Str::random(8))))),
                 Toggle::make('is_active')->label('Active')->default(true)->inline(false),
-                Radio::make('type')->options(['percent' => 'Percentage off', 'fixed' => 'Fixed amount off (Rand)'])
+                Radio::make('type')->options(['percent' => 'Percentage off', 'fixed' => 'Fixed amount off (USD)'])
                     ->default('percent')->required()->live()->inline(),
                 TextInput::make('value')
                     ->label(fn (Get $get) => $get('type') === 'fixed' ? 'Amount off (R)' : 'Percentage off')
                     ->suffix(fn (Get $get) => $get('type') === 'fixed' ? null : '%')
-                    ->prefix(fn (Get $get) => $get('type') === 'fixed' ? 'R' : null)
+                    ->prefix(fn (Get $get) => $get('type') === 'fixed' ? '$' : null)
                     ->numeric()->minValue(1)->required()
                     ->maxValue(fn (Get $get) => $get('type') === 'fixed' ? null : 100)
                     // Fixed amounts are stored in cents, percentages as whole numbers.

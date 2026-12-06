@@ -4,8 +4,8 @@ namespace App\Support;
 
 class Money
 {
-    /** Format cents as "R 1 250" or "R 99.50". */
-    public static function format(?int $cents, string $symbol = 'R'): string
+    /** Format cents as "$1,250" or "$99.50" (symbol from config/shop.php). */
+    public static function format(?int $cents, ?string $symbol = null): string
     {
         if ($cents === null) {
             return '';
@@ -13,6 +13,6 @@ class Money
 
         $decimals = $cents % 100 === 0 ? 0 : 2;
 
-        return $symbol.' '.number_format($cents / 100, $decimals, '.', ' ');
+        return ($symbol ?? config('shop.currency_symbol', '$')).number_format($cents / 100, $decimals, '.', ',');
     }
 }

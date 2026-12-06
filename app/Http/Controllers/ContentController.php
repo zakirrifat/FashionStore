@@ -50,7 +50,7 @@ class ContentController extends Controller
             'phone' => ['required', 'string', 'max:30', 'regex:/^\+[\d\s()-]+$/', function ($attr, $value, $fail) {
                 $digits = strlen(preg_replace('/\D/', '', (string) $value));
                 if ($digits < 7 || $digits > 15) {
-                    $fail('Please enter a valid phone number with country code, e.g. +27 82 123 4567.');
+                    $fail('Please enter a valid phone number with country code, e.g. +880 1712 345678.');
                 }
             }],
             'subject' => ['required', Rule::in(ContactMessage::SUBJECTS)],
@@ -58,7 +58,7 @@ class ContentController extends Controller
             'message' => ['required', 'string', 'min:10', 'max:5000'],
         ], [
             'phone.required' => 'Please enter your phone number so we can get back to you.',
-            'phone.regex' => 'Please start with + and your country code, e.g. +27 82 123 4567.',
+            'phone.regex' => 'Please start with + and your country code, e.g. +880 1712 345678.',
         ]);
 
         $message = ContactMessage::create($data + ['ip' => $request->ip()]);

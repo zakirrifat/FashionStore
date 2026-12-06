@@ -153,6 +153,30 @@ class SeoTest extends TestCase
         $this->get('/contact')->assertOk()->assertDontSee('"@type":"Organization"', false);
     }
 
+    public function test_south_african_placeholder_settings_switch_to_bangladesh(): void
+    {
+        \App\Models\Setting::saveMany([
+            'country_label' => 'South Africa (ZAR)',
+            'contact_hours' => 'Monday to Friday, 9am – 5pm SAST',
+            'shipping_returns' => 'Our own shipping text.',
+            'product_notes' => ['Personal note', 'Delivery across South Africa and internationally'],
+        ]);
+
+        (require database_path('migrations/2026_12_06_000002_switch_store_settings_to_bangladesh_usd.php'))->up();
+
+        $this->assertSame('Bangladesh (USD)', \App\Models\Setting::get('country_label'));
+        $this->assertSame('', \App\Models\Setting::get('contact_hours'));
+        $this->assertSame('Our own shipping text.', \App\Models\Setting::get('shipping_returns')); // admin's own text kept
+        $this->assertSame(['Personal note', 'Wholesale and bulk orders shipped worldwide from Bangladesh'], \App\Models\Setting::get('product_notes'));
+    }
+
+    public function test_money_is_shown_in_us_dollars(): void
+    {
+        $this->assertSame('$1,250', \App\Support\Money::format(125000));
+        $this->assertSame('$99.50', \App\Support\Money::format(9950));
+        $this->assertSame(125050, \App\Services\ProductCsv::cents('$1,250.50'));
+    }
+
     public function test_robots_txt_points_to_sitemap(): void
     {
         $robots = file_get_contents(public_path('robots.txt'));

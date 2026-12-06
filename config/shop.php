@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'currency' => 'ZAR',
+    'currency' => 'USD',
+    'currency_symbol' => '$',
 
     /*
      * Catalogue mode: the shop shows no prices and customers use "Ask for price".
@@ -19,8 +20,8 @@ return [
         'contact_email' => 'hello@example.com',
         'notification_email' => '',   // where contact/enquiry/order alerts are emailed; empty = contact_email
         'contact_phone' => '',
-        'contact_whatsapp' => '',     // international format, e.g. +27 82 123 4567 — shown on the Contact page
-        'contact_hours' => 'Monday to Friday, 9am – 5pm SAST',
+        'contact_whatsapp' => '',     // international format, e.g. +880 1712 345678 — shown on the Contact page
+        'contact_hours' => '',         // e.g. "Saturday to Thursday, 10am – 7pm (GMT+6)"; empty = hidden
         'contact_address' => '',
         'contact_background' => null,          // Contact page box background (storage path), see Admin › Store settings
         'contact_background_tint' => 'medium', // light | medium | strong
@@ -30,7 +31,7 @@ return [
         'announcement_link' => '',
 
         'brand_remove_bg' => true,    // logo upload: make white background transparent
-        'country_label' => 'South Africa (ZAR)',
+        'country_label' => 'Bangladesh (USD)',
         'low_stock_threshold' => 3,
 
         // Checkout
@@ -49,9 +50,9 @@ return [
         // Short lines under the "Ask for price" button.
         'product_notes' => [
             'We reply to every request personally, usually within one working day',
-            'Delivery across South Africa and internationally',
+            'Wholesale and bulk orders shipped worldwide from Bangladesh',
         ],
-        'shipping_returns' => 'Delivery in 2–5 working days within South Africa. International shipping available. Free returns within 14 days.',
+        'shipping_returns' => 'We ship worldwide from Bangladesh. Delivery time, shipping terms and minimum order quantity are agreed with each order — ask us for details.',
 
         'social_linkedin' => '',
         'social_instagram' => '',
