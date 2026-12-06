@@ -34,7 +34,7 @@
         'description' => strip_tags((string) $product->description),
         'image' => $images->map(fn ($i) => $i->url(1200))->values(),
         'color' => $colour->name,
-        'brand' => ['@type' => 'Brand', 'name' => config('app.name')],
+        'brand' => ['@type' => 'Brand', 'name' => ($settings['seo_brand_name'] ?? null) ?: config('app.name')],
         'url' => $product->url($colour),
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>{{-- HEX_* flags: text like "</script>" can't end the block early --}}
 @endpush
@@ -228,7 +228,7 @@
                     @endif
                     <div x-data="{ o: false }" class="border-b border-line">
                         <button type="button" @click="o = !o" class="w-full py-5 flex justify-between label" :aria-expanded="o">
-                            Shipping &amp; returns <span class="transition-transform duration-500" :class="o && 'rotate-45'">+</span>
+                            Shipping &amp; orders <span class="transition-transform duration-500" :class="o && 'rotate-45'">+</span>
                         </button>
                         <div x-show="o" x-collapse.duration.500ms x-cloak>
                             <div class="pb-6 text-mute">

@@ -68,7 +68,7 @@ class ProductForm
                                     ->inline(false),
                             ]),
 
-                            Section::make('Price (ZAR)')
+                            Section::make('Price (USD)')
                                 ->description(config('shop.checkout_enabled') ? null : 'For your own records only — prices are not shown in the shop. Customers use “Ask for price”.')
                                 ->columns(2)->schema([
                                     self::money('price', 'Price')->required(fn () => (bool) config('shop.checkout_enabled')),
@@ -188,12 +188,12 @@ class ProductForm
             ]);
     }
 
-    /** A Rand input that is stored in the database as cents. */
+    /** A dollar input that is stored in the database as cents. */
     public static function money(string $name, string $label): TextInput
     {
         return TextInput::make($name)
             ->label($label)
-            ->prefix('R')
+            ->prefix('$')
             ->numeric()
             ->minValue(0)
             ->formatStateUsing(fn ($state) => $state === null ? null : $state / 100)

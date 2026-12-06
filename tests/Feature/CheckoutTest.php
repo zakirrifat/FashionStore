@@ -64,7 +64,7 @@ class CheckoutTest extends TestCase
         $this->addToBag($this->large)->assertOk()->assertJson(['ok' => true, 'count' => 1]);
         $this->addToBag($this->large)->assertStatus(422)->assertJson(['ok' => false, 'count' => 1]); // only 1 in stock
 
-        $this->get('/bag')->assertOk()->assertSee('Wool Coat')->assertSee('Only 1 left')->assertSee('R 1 150');
+        $this->get('/bag')->assertOk()->assertSee('Wool Coat')->assertSee('Only 1 left')->assertSee('$1,150');
     }
 
     public function test_sold_out_or_hidden_products_cannot_be_added(): void
@@ -100,7 +100,7 @@ class CheckoutTest extends TestCase
         $this->post('/bag/discount', ['code' => 'BIGSPEND'])->assertSessionHasErrors('code');
         $this->post('/bag/discount', ['code' => 'Save10'])->assertSessionHas('status');
 
-        $this->get('/bag')->assertSee('Discount (SAVE10)')->assertSee('−R 115');
+        $this->get('/bag')->assertSee('Discount (SAVE10)')->assertSee('−$115');
     }
 
     /* ───── Checkout ───── */
@@ -303,7 +303,7 @@ class CheckoutTest extends TestCase
         $html = (new OrderPlaced($order))->render();
         $this->assertStringContainsString($order->number, $html);
         $this->assertStringContainsString('Example Bank', $html);
-        $this->assertStringContainsString('R 2 300', $html);
+        $this->assertStringContainsString('$2,300', $html);
 
         foreach (['paid', 'shipped', 'cancelled'] as $event) {
             $this->assertStringContainsString($order->number, (new OrderStatusChanged($order, $event))->render());

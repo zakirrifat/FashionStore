@@ -3,9 +3,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{ trim($__env->yieldContent('title')) ? trim($__env->yieldContent('title')).' – ' : '' }}{{ config('app.name') }}</title>
+    @php
+        $pageTitle = trim($__env->yieldContent('title'));
+        $homeTitle = request()->routeIs('shop.home') ? trim((string) ($settings['seo_home_title'] ?? '')) : '';
+        $fullTitle = $homeTitle ?: ($pageTitle ? $pageTitle.' – ' : '').config('app.name');
+    @endphp
+    <title>{{ $fullTitle }}</title>
     <meta name="description" content="@yield('description', $settings['seo_description'] ?? '')">
     <link rel="canonical" href="{{ url()->current() }}">
+    {{-- Search results, sign-in and personal pages stay out of search engines (checkout and order pages add their own) --}}
+    @if (request()->routeIs('shop.search', 'wishlist', 'login', 'register', 'password.*', 'account.*', 'bag'))
+        <meta name="robots" content="noindex, follow">
+    @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#faf9f6">
     {{-- Apply the saved (or device) theme before anything is drawn, so there is no flash --}}
@@ -20,8 +29,12 @@
     @if (! $__env->yieldPushContent('head') || ! str_contains($__env->yieldPushContent('head'), 'og:image'))
         @if ($og = \App\Support\Brand::url('og'))<meta property="og:image" content="{{ $og }}">@endif
     @endif
-    <meta property="og:site_name" content="{{ config('app.name') }}">
-    <meta property="og:title" content="{{ trim($__env->yieldContent('title')) ?: config('app.name') }}">
+    <meta property="og:site_name" content="{{ ($settings['seo_brand_name'] ?? null) ?: config('app.name') }}">
+    <meta property="og:title" content="{{ $homeTitle ?: ($pageTitle ?: config('app.name')) }}">
+    @if (request()->routeIs('shop.home'))
+        {{-- Company and website details for Google (name, other spellings, logo, contacts, social profiles) --}}
+        <script type="application/ld+json">{!! \App\Support\SeoSchema::toJson(\App\Support\SeoSchema::home($settings)) !!}</script>
+    @endif
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -230,6 +243,7 @@
 @unless ($minimal)
 @php
     $socials = collect([
+        'LinkedIn' => $settings['social_linkedin'] ?? null,
         'Instagram' => $settings['social_instagram'] ?? null, 'Facebook' => $settings['social_facebook'] ?? null,
         'TikTok' => $settings['social_tiktok'] ?? null, 'X' => $settings['social_x'] ?? null,
         'YouTube' => $settings['social_youtube'] ?? null, 'Pinterest' => $settings['social_pinterest'] ?? null,

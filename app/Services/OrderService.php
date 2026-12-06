@@ -65,7 +65,7 @@ class OrderService
                 'phone' => $data['phone'],
                 'shipping_address' => collect($data)->only(['first_name', 'last_name', 'company', 'line1', 'line2', 'city', 'province', 'postal_code', 'country'])->all(),
                 'shipping_method' => $method->name.($method->estimate ? ' ('.$method->estimate.')' : ''),
-                'currency' => 'ZAR',
+                'currency' => config('shop.currency'),
                 'subtotal' => $totals->subtotal,
                 'discount_total' => $totals->discount,
                 'shipping_total' => $totals->shipping,

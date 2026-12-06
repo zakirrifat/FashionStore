@@ -76,7 +76,7 @@ class StorefrontTest extends TestCase
             ->assertSee('Boxy fit')
             ->assertSee('Two pockets')
             ->assertSee('Ask for price')
-            ->assertDontSee('R 12 500')
+            ->assertDontSee('$12,500')
             ->assertDontSee('priceCurrency')
             ->assertSee('"@type":"Product"', false)
             ->assertSee('Outerwear');

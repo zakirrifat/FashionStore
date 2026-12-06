@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * that is missing or left empty is not changed, so a file with just
  * style_code, colour_code, size, length, stock updates stock levels only.
  *
- * Prices are in Rand (e.g. 1250 or 1250.50). Categories / collections are URL slugs separated by "|".
+ * Prices are in the shop currency, USD (e.g. 1250 or 1250.50). Categories / collections are URL slugs separated by "|".
  * Photos are not imported — add them in the product editor.
  */
 class ProductCsv
@@ -263,10 +263,10 @@ class ProductCsv
 
     /* ───────────── Helpers ───────────── */
 
-    /** "1 250,50" / "R1250.5" / "1250" → cents, or null if not a number. */
+    /** "1 250,50" / "$1,250.5" / "R1250.5" / "1250" → cents, or null if not a number. */
     public static function cents(string $value): ?int
     {
-        $clean = str_replace([' ', "\u{00A0}", 'R', 'r'], '', $value);
+        $clean = str_replace([' ', "\u{00A0}", '$', 'R', 'r'], '', $value);
         if (preg_match('/^\d+,\d{1,2}$/', $clean)) {
             $clean = str_replace(',', '.', $clean); // decimal comma
         }

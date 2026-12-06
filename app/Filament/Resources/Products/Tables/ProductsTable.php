@@ -38,7 +38,7 @@ class ProductsTable
                     ->counts('colours')
                     ->label('Colours'),
                 TextColumn::make('price')
-                    ->money('ZAR', divideBy: 100)
+                    ->money(config('shop.currency'), divideBy: 100)
                     ->sortable(),
                 TextColumn::make('variants_sum_stock')
                     ->sum('variants', 'stock')
