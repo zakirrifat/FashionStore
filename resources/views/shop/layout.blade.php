@@ -6,6 +6,10 @@
     <title>{{ trim($__env->yieldContent('title')) ? trim($__env->yieldContent('title')).' – ' : '' }}{{ config('app.name') }}</title>
     <meta name="description" content="@yield('description', $settings['seo_description'] ?? '')">
     <link rel="canonical" href="{{ url()->current() }}">
+    {{-- Search results, sign-in and personal pages stay out of search engines (checkout and order pages add their own) --}}
+    @if (request()->routeIs('shop.search', 'wishlist', 'login', 'register', 'password.*', 'account.*', 'bag'))
+        <meta name="robots" content="noindex, follow">
+    @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#faf9f6">
     {{-- Apply the saved (or device) theme before anything is drawn, so there is no flash --}}

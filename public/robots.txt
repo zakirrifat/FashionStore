@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /livewire
+Disallow: /account
+Disallow: /bag
+Disallow: /checkout
+Disallow: /order/
+
+Sitemap: https://omrtexfashions.com/sitemap.xml

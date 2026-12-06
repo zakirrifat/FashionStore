@@ -26,6 +26,9 @@ Route::name('shop.')->group(function () {
     });
 });
 
+/* ───────── Sitemap for search engines ───────── */
+Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
+
 /* ───────── Resized images (created on first request) ───────── */
 Route::get('/img/{width}/{path}', [\App\Http\Controllers\ImageController::class, 'show'])
     ->name('img')
