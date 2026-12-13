@@ -102,26 +102,8 @@
                     </nav>
                 @endif
 
-                <div class="flex justify-between items-start gap-6">
-                    <h1 class="h2" data-split>{{ $product->name }}</h1>
-                    <button type="button" class="shrink-0 mt-2" x-data="wishlistButton({{ $product->id }}, {{ $colour->id }}, {{ $saved ? 'true' : 'false' }})"
-                            @click="toggle()" :aria-pressed="saved.toString()" :aria-label="saved ? 'Remove from wishlist' : 'Save to wishlist'">
-                        <svg data-heart class="w-6 h-6 transition-colors" viewBox="0 0 24 24" :fill="saved ? 'currentColor' : 'none'" fill="{{ $saved ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.3">
-                            <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/>
-                        </svg>
-                        <span class="sr-only" x-text="saved ? 'In your wishlist' : 'Add to wishlist'">{{ $saved ? 'In your wishlist' : 'Add to wishlist' }}</span>
-                    </button>
-                </div>
-                @if ($product->tagline)
-                    <p class="text-mute mt-3" data-reveal style="--d: 200ms">{{ $product->tagline }}</p>
-                @endif
-                {{-- Where a price would sit: says clearly that this is a catalogue, not a missing price --}}
-                <p class="eyebrow text-[10px] text-mute mt-4 flex items-center gap-3" data-reveal style="--d: 220ms">
-                    <span class="w-6 h-px bg-line-strong"></span>Price on request
-                </p>
-
-                {{-- Colours --}}
-                <div class="mt-8" data-reveal style="--d: 250ms">
+                {{-- Colours: straight under the breadcrumb, above the name --}}
+                <div class="mb-8" data-reveal style="--d: 100ms">
                     <p class="label mb-3">Colour <span class="text-mute normal-case tracking-normal font-normal ml-1">{{ $colour->name }}</span></p>
                     @if ($product->colours->count() > 1)
                         <div class="flex flex-wrap gap-2">
@@ -140,6 +122,24 @@
                         </div>
                     @endif
                 </div>
+
+                <div class="flex justify-between items-start gap-6">
+                    <h1 class="h2" data-split>{{ $product->name }}</h1>
+                    <button type="button" class="shrink-0 mt-2" x-data="wishlistButton({{ $product->id }}, {{ $colour->id }}, {{ $saved ? 'true' : 'false' }})"
+                            @click="toggle()" :aria-pressed="saved.toString()" :aria-label="saved ? 'Remove from wishlist' : 'Save to wishlist'">
+                        <svg data-heart class="w-6 h-6 transition-colors" viewBox="0 0 24 24" :fill="saved ? 'currentColor' : 'none'" fill="{{ $saved ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.3">
+                            <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/>
+                        </svg>
+                        <span class="sr-only" x-text="saved ? 'In your wishlist' : 'Add to wishlist'">{{ $saved ? 'In your wishlist' : 'Add to wishlist' }}</span>
+                    </button>
+                </div>
+                @if ($product->tagline)
+                    <p class="text-mute mt-3" data-reveal style="--d: 200ms">{{ $product->tagline }}</p>
+                @endif
+                {{-- Where a price would sit: says clearly that this is a catalogue, not a missing price --}}
+                <p class="eyebrow text-[10px] text-mute mt-4 flex items-center gap-3" data-reveal style="--d: 220ms">
+                    <span class="w-6 h-px bg-line-strong"></span>Price on request
+                </p>
 
                 {{-- Length --}}
                 @if ($lengths->count() > 1)
