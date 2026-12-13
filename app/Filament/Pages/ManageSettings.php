@@ -91,20 +91,6 @@ class ManageSettings extends Page
                         ]),
                     ]),
 
-                Section::make('Announcement bar')
-                    ->description('Thin bar above the header on every page.')
-                    ->columns(2)
-                    ->schema([
-                        Toggle::make('announcement_enabled')->label('Show announcement bar')->columnSpanFull(),
-                        TextInput::make('announcement_text')
-                            ->placeholder('Ready-stock sweaters available now — ask for prices')
-                            ->maxLength(150)
-                            ->required(fn (Get $get) => (bool) $get('announcement_enabled')),
-                        TextInput::make('announcement_link')
-                            ->label('Link (optional)')
-                            ->placeholder('/c/woman or https://…'),
-                    ]),
-
                 Section::make('Contact details')
                     ->description('Shown on the Contact page and footer.')
                     ->columns(2)

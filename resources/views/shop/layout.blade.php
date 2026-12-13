@@ -45,17 +45,6 @@
 <body class="min-h-screen flex flex-col" data-wishlist-count="{{ (int) $wishlistCount }}" data-bag-count="{{ (int) $bagCount }}">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:top-2 focus:left-2 focus:p-3 focus:bg-paper">Skip to main content</a>
 
-{{-- ───────── Announcement bar ───────── --}}
-@if (! $minimal && ! empty($settings['announcement_enabled']) && filled($settings['announcement_text']))
-    <div class="relative z-50 bg-ink text-paper eyebrow text-[10px] text-center py-2.5 gutter">
-        @if (filled($settings['announcement_link']))
-            <a href="{{ $settings['announcement_link'] }}" class="link-draw">{{ $settings['announcement_text'] }}</a>
-        @else
-            {{ $settings['announcement_text'] }}
-        @endif
-    </div>
-@endif
-
 {{-- ───────── Header ───────── --}}
 @if ($minimal)
     <header class="border-b border-line bg-paper">

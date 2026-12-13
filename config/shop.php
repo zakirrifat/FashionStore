@@ -26,9 +26,6 @@ return [
         'contact_background' => null,          // Contact page box background (storage path), see Admin › Store settings
         'contact_background_tint' => 'medium', // light | medium | strong
 
-        'announcement_enabled' => false,
-        'announcement_text' => '',
-        'announcement_link' => '',
 
         'enquiry_list_browse_link' => '',   // empty enquiry list: "Browse products" button; empty = New arrivals
 

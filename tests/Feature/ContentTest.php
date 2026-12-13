@@ -133,8 +133,6 @@ class ContentTest extends TestCase
 
         Livewire::test(ManageSettings::class)
             ->fillForm([
-                'announcement_enabled' => true,
-                'announcement_text' => 'Winter sale now on',
                 'contact_email' => 'shop@example.com',
                 'contact_phone' => '+27 21 000 0000',
                 'social_instagram' => 'https://instagram.com/example',
@@ -157,7 +155,9 @@ class ContentTest extends TestCase
         $notes = Livewire::test(ManageSettings::class)->get('data.product_notes');
         $this->assertSame(['Free delivery over R 2 000'], array_column(array_values($notes), 'text'));
 
-        $this->get('/')->assertSee('Winter sale now on')->assertSee('https://instagram.com/example');
+        // An announcement saved before the bar was removed is not shown any more.
+        Setting::saveMany(['announcement_enabled' => true, 'announcement_text' => 'Winter sale now on']);
+        $this->get('/')->assertSee('https://instagram.com/example')->assertDontSee('Winter sale now on');
         $this->get('/contact')->assertSee('+27 21 000 0000');
     }
 
