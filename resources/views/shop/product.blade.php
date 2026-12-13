@@ -277,8 +277,8 @@
             </div>
             <template x-if="images.length > 1">
                 <div>
-                    <button type="button" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 grid place-items-center bg-paper/80 hover:bg-paper" @click.stop="next(-1)" aria-label="Previous">←</button>
-                    <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 grid place-items-center bg-paper/80 hover:bg-paper" @click.stop="next(1)" aria-label="Next">→</button>
+                    <button type="button" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 hidden md:grid place-items-center bg-paper/80 hover:bg-paper" @click.stop="next(-1)" aria-label="Previous">←</button>
+                    <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 hidden md:grid place-items-center bg-paper/80 hover:bg-paper" @click.stop="next(1)" aria-label="Next">→</button>
                 </div>
             </template>
         </div>
