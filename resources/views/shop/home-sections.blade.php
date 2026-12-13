@@ -217,8 +217,6 @@
                 <section class="section" data-rail-group>
                     @include('shop.partials.section-head', [
                         'title' => $d['title'],
-                        'link' => $d['link'] ?? null,
-                        'linkText' => $d['link_text'] ?? null,
                         'arrows' => true,
                     ])
                     <div class="relative">
@@ -228,6 +226,16 @@
                                     @include('shop.partials.product-card', ['sizes' => '(min-width: 1440px) 340px, (min-width: 1280px) 24vw, (min-width: 768px) 31vw, 72vw'])
                                 </div>
                             @endforeach
+                            {{-- "Show all" card after the last product --}}
+                            @if (filled($d['link'] ?? null))
+                                <div class="rail-card">
+                                    <a href="{{ $d['link'] }}" class="group img-frame aspect-[3/4] bg-paper-2 flex flex-col items-center justify-center gap-5 text-center px-6 transition-colors duration-300 hover:bg-ink hover:text-paper">
+                                        <span class="w-14 h-14 grid place-items-center border border-current rounded-full text-xl transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+                                        <span class="label">{{ ($d['link_text'] ?? null) ?: 'Show all' }}</span>
+                                        <span class="text-sm text-mute group-hover:text-paper/70">{{ $d['title'] }}</span>
+                                    </a>
+                                </div>
+                            @endif
                         </div>
                         <div class="edge"><div class="h-px bg-line relative overflow-hidden"><span data-rail-progress class="absolute inset-y-0 left-0 bg-ink transition-transform duration-150"></span></div></div>
                     </div>
