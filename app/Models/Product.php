@@ -18,6 +18,18 @@ class Product extends Model
 
     public const STATUSES = ['draft' => 'Draft', 'active' => 'Active', 'archived' => 'Archived'];
 
+    /** Size choices in the admin "Add sizes" picker, and which are ticked to start with. */
+    public const ADULT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+
+    public const ADULT_DEFAULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+
+    public const KIDS_SIZES = ['1/2 Y', '2/3 Y', '3/4 Y', '4/5 Y', '5/6 Y', '6/7 Y', '7/8 Y', '9/10 Y', '11/12 Y', '13/14 Y'];
+
+    public const KIDS_DEFAULT_SIZES = ['2/3 Y', '3/4 Y', '4/5 Y', '5/6 Y'];
+
+    /** Stock a new size starts with; admins change it only when they need to. */
+    public const DEFAULT_STOCK = 999;
+
     public const GENDERS = ['woman' => 'Woman', 'man' => 'Man', 'girl' => 'Girl', 'boy' => 'Boy', 'unisex' => 'Unisex'];
 
     protected $fillable = [

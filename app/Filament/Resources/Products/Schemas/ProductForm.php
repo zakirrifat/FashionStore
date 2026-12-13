@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Category;
 use App\Models\Product;
+use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -15,6 +17,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -155,7 +158,8 @@ class ProductForm
                                         ->label('Sizes & stock')
                                         ->relationship()
                                         ->orderColumn('sort_order')
-                                        ->addActionLabel('Add size')
+                                        ->hintAction(self::addSizesAction())
+                                        ->addActionLabel('Add one size')
                                         ->columnSpanFull()
                                         ->columns(6)
                                         ->schema([
@@ -168,7 +172,7 @@ class ProductForm
                                             TextInput::make('stock')
                                                 ->numeric()
                                                 ->minValue(0)
-                                                ->default(0)
+                                                ->default(Product::DEFAULT_STOCK)
                                                 ->required(),
                                             self::money('price', 'Price override'),
                                             TextInput::make('sku')
@@ -186,6 +190,76 @@ class ProductForm
                         ]),
                     ]),
             ]);
+    }
+
+    /**
+     * "Add sizes" button on a colour's size list: tick several standard sizes at once.
+     * Kids sizes are ticked for Girl/Boy products, adult sizes otherwise. Sizes the colour
+     * already has are skipped, so nothing is changed or removed.
+     */
+    private static function addSizesAction(): Action
+    {
+        return Action::make('addSizes')
+            ->label('Add sizes')
+            ->icon('heroicon-m-plus')
+            ->modalHeading('Add sizes')
+            ->modalDescription('Tick the sizes this colour comes in. Sizes it already has are skipped.')
+            ->modalSubmitActionLabel('Add sizes')
+            ->modalWidth('lg')
+            ->fillForm(function (Get $get): array {
+                $kids = in_array($get('../../gender'), ['girl', 'boy'], true);
+
+                return [
+                    'adult' => $kids ? [] : Product::ADULT_DEFAULT_SIZES,
+                    'kids' => $kids ? Product::KIDS_DEFAULT_SIZES : [],
+                    'stock' => Product::DEFAULT_STOCK,
+                ];
+            })
+            ->schema([
+                CheckboxList::make('adult')
+                    ->label('Adult sizes')
+                    ->options(array_combine(Product::ADULT_SIZES, Product::ADULT_SIZES))
+                    ->columns(4)
+                    ->bulkToggleable(),
+                CheckboxList::make('kids')
+                    ->label('Kids sizes')
+                    ->options(array_combine(Product::KIDS_SIZES, Product::KIDS_SIZES))
+                    ->columns(4)
+                    ->bulkToggleable(),
+                TextInput::make('stock')
+                    ->label('Stock for each size')
+                    ->numeric()
+                    ->minValue(0)
+                    ->required(),
+            ])
+            ->action(function (array $data, Repeater $component): void {
+                $items = $component->getRawState() ?? [];
+                $existing = collect($items)->pluck('size')->filter()->map(fn ($s) => mb_strtoupper(trim($s)))->all();
+
+                // Keep the standard order (S before M…), whatever order they were ticked in.
+                $picked = array_merge(
+                    array_values(array_intersect(Product::ADULT_SIZES, $data['adult'] ?? [])),
+                    array_values(array_intersect(Product::KIDS_SIZES, $data['kids'] ?? [])),
+                );
+
+                foreach ($picked as $size) {
+                    if (in_array(mb_strtoupper($size), $existing, true)) {
+                        continue;
+                    }
+
+                    $uuid = $component->generateUuid() ?? (string) Str::uuid();
+                    $items[$uuid] = [];
+                    $component->rawState($items);
+                    $component->getChildSchema($uuid)->fill();
+
+                    $items = $component->getRawState();
+                    $items[$uuid]['size'] = $size;
+                    $items[$uuid]['stock'] = (int) $data['stock'];
+                    $component->rawState($items);
+                }
+
+                $component->callAfterStateUpdated();
+            });
     }
 
     /** A dollar input that is stored in the database as cents. */

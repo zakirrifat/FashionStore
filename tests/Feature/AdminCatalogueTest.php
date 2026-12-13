@@ -7,7 +7,9 @@ use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -102,6 +104,43 @@ class AdminCatalogueTest extends TestCase
         $this->assertContains('C00081-900-S-REG', $skus, 'Blank SKU is generated');
         $this->assertContains('CUSTOM-SKU', $skus, 'Typed SKU is kept');
         $this->assertSame(8, $product->totalStock());
+    }
+
+    public function test_add_sizes_button_adds_ticked_sizes_with_default_stock(): void
+    {
+        $this->actingAs($this->admin());
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $undoFake = Repeater::fake();
+
+        $component = Livewire::test(CreateProduct::class)->fillForm([
+            'name' => 'Heart sweater',
+            'slug' => 'heart-sweater',
+            'style_code' => 'K00001',
+            'gender' => 'girl',
+            'status' => 'active',
+            'colours' => [
+                ['name' => 'Grey', 'code' => '100', 'images' => [], 'variants' => [
+                    ['size' => '3/4 Y', 'length' => null, 'stock' => 7],   // already there: kept as is
+                ]],
+            ],
+        ]);
+
+        $addSizes = TestAction::make('addSizes')->schemaComponent('colours.0.variants');
+
+        // A girl's product starts with kids sizes ticked and 999 stock.
+        $component->mountAction($addSizes)
+            ->assertSchemaStateSet(['kids' => Product::KIDS_DEFAULT_SIZES, 'adult' => [], 'stock' => 999], 'mountedActionSchema0')
+            ->setActionData(['kids' => ['5/6 Y', '2/3 Y', '3/4 Y'], 'adult' => []])
+            ->callMountedAction()
+            ->assertHasNoActionErrors()
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $undoFake();
+
+        $variants = Product::sole()->colours->first()->variants()->orderBy('sort_order')->get();
+        $this->assertSame(['3/4 Y', '2/3 Y', '5/6 Y'], $variants->pluck('size')->all(), 'existing size kept, new ones in standard order');
+        $this->assertSame([7, 999, 999], $variants->pluck('stock')->all());
     }
 
     public function test_product_list_shows_products(): void
