@@ -55,8 +55,6 @@
             <a href="{{ $product->url($colour) }}" class="min-w-0">
                 <h3 class="text-[13px] leading-snug truncate"><span class="link-draw">{{ $product->name }}</span></h3>
             </a>
-            <button type="button" class="lg:hidden shrink-0 text-[12px] link-u whitespace-nowrap"
-                    @click="$store.enquiry.open(@js($enquiry))">Ask for price</button>
         </div>
         {{-- Second line (always present, so cards in a row line up): tagline or colour name, swatches on the right --}}
         <div class="flex items-center justify-between gap-3 mt-1 min-h-[18px] text-[12px] text-mute">

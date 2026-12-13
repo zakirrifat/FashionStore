@@ -178,8 +178,7 @@
                     </div>
                 @endif
 
-                <div class="{{ $sizes->isNotEmpty() ? 'mt-4' : 'mt-8' }} space-y-2" data-reveal style="--d: 400ms" x-ref="buy"
-                     x-init="new IntersectionObserver(([e]) => $dispatch('buy-visible', e.isIntersecting)).observe($el)">
+                <div class="{{ $sizes->isNotEmpty() ? 'mt-4' : 'mt-8' }} space-y-2" data-reveal style="--d: 400ms" x-ref="buy">
                     <button type="button" class="btn-black" @click="ask(@js($enquiry))">Ask for price</button>
                     <button type="button" class="btn-line" @click="inList(@js($enquiry)) ? $store.enquiryList.show() : addToList(@js($enquiry))">
                         <span x-text="inList(@js($enquiry)) ? 'In your enquiry list – view' : 'Add to enquiry list'">Add to enquiry list</span>
@@ -246,18 +245,6 @@
             </div>
         </div>
     </div>
-
-    {{-- ───── Sticky "Ask for price" bar (phones, when the main button is off screen) ───── --}}
-        <div x-data="{ show: false }" @buy-visible.window="show = !$event.detail" x-show="show" x-cloak
-             x-transition:enter="transition duration-500 ease-[var(--ease-out-quint)]" x-transition:enter-start="translate-y-full"
-             x-transition:leave="transition duration-300" x-transition:leave-end="translate-y-full"
-             class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/95 backdrop-blur-md border-t border-line px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] flex items-center gap-3">
-            <div class="flex-1 min-w-0">
-                <p class="label truncate">{{ $product->name }}</p>
-                <p class="text-[12px] text-mute">{{ $colour->name }} <span x-text="size ? '· ' + size : ''"></span></p>
-            </div>
-            <button type="button" class="btn-black w-auto px-6" @click="ask(@js($enquiry))">Ask for price</button>
-        </div>
 
     {{-- ───── Full-screen picture viewer: tap anywhere to go back, swipe or arrows to change picture ───── --}}
     <template x-teleport="body">
