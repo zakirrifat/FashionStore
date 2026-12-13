@@ -376,4 +376,19 @@ class PriceEnquiryTest extends TestCase
             $this->assertStringContainsString($text, $html);
         }
     }
+
+    public function test_empty_enquiry_list_button_goes_to_new_arrivals_by_default(): void
+    {
+        $this->product();
+
+        $this->get('/p/linen-shirt')->assertOk()->assertSee('href="'.route('shop.new').'"', false);
+    }
+
+    public function test_empty_enquiry_list_button_goes_to_the_link_set_in_admin(): void
+    {
+        $this->product();
+        \App\Models\Setting::saveMany(['enquiry_list_browse_link' => '/collections/best-selling']);
+
+        $this->get('/p/linen-shirt')->assertOk()->assertSee('href="/collections/best-selling"', false);
+    }
 }

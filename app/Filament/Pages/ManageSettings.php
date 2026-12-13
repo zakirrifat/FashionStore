@@ -154,6 +154,18 @@ class ManageSettings extends Page
                             ->rows(3),
                     ]),
 
+                Section::make('Enquiry list')
+                    ->description('The list where buyers collect products and send one price request.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('enquiry_list_browse_link')
+                            ->label('“Browse products” button link')
+                            ->placeholder('/new-arrivals')
+                            ->regex('#^(/[^\s]*|https?://[^\s]+)$#')
+                            ->validationMessages(['regex' => 'Start with / for a page on this site, or https:// for another site.'])
+                            ->helperText('Where the button in an empty enquiry list goes, e.g. /new-arrivals, /featured, /c/kids or /collections/best-selling. Leave empty for New arrivals.'),
+                    ]),
+
                 Section::make('Checkout & payment')
                     ->description('Orders are paid by bank transfer, arranged by your team after the order is placed.')
                     ->visible(fn () => config('shop.checkout_enabled'))

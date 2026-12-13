@@ -23,7 +23,9 @@
             <div x-show="!$store.enquiryList.sent && !$store.enquiryList.count" class="px-6 py-10">
                 <p class="font-serif text-[22px] leading-tight">Your enquiry list is empty</p>
                 <p class="text-[13px] text-mute mt-3">Add the products you’re interested in with <strong class="font-medium text-ink">Add to enquiry list</strong> on any product page, then send us one request for all of them.</p>
-                <button type="button" class="btn-line mt-6" @click="$store.enquiryList.close()">Browse products</button>
+                {{-- Admin → Store settings → Enquiry list; empty = New arrivals --}}
+                <a href="{{ filled($settings['enquiry_list_browse_link'] ?? null) ? $settings['enquiry_list_browse_link'] : route('shop.new') }}"
+                   class="btn-line mt-6" @click="$store.enquiryList.close()">Browse products</a>
             </div>
 
             {{-- List + form --}}

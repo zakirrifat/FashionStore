@@ -30,6 +30,8 @@ return [
         'announcement_text' => '',
         'announcement_link' => '',
 
+        'enquiry_list_browse_link' => '',   // empty enquiry list: "Browse products" button; empty = New arrivals
+
         'brand_remove_bg' => true,    // logo upload: make white background transparent
         'country_label' => 'Bangladesh (USD)',
         'low_stock_threshold' => 3,

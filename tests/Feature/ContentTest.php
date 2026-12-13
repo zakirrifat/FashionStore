@@ -139,11 +139,18 @@ class ContentTest extends TestCase
                 'contact_phone' => '+27 21 000 0000',
                 'social_instagram' => 'https://instagram.com/example',
                 'product_notes' => [['text' => 'Free delivery over R 2 000']],
+                'enquiry_list_browse_link' => '/c/kids',
             ])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $this->assertSame('shop@example.com', Setting::get('contact_email'));
+        $this->assertSame('/c/kids', Setting::get('enquiry_list_browse_link'));
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm(['enquiry_list_browse_link' => 'kids page'])
+            ->call('save')
+            ->assertHasFormErrors(['enquiry_list_browse_link' => 'regex']);
         $this->assertSame(['Free delivery over R 2 000'], Setting::get('product_notes'));
 
         // Re-opening the page shows the saved note.
