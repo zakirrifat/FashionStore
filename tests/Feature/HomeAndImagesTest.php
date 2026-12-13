@@ -247,6 +247,30 @@ class HomeAndImagesTest extends TestCase
             ->assertSee(Img::url($image, 1200), false);
     }
 
+    public function test_admin_can_add_an_offer_slider_shown_on_the_home_page(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $product = \App\Models\Product::create(['name' => 'Bow Sweater', 'slug' => 'bow-sweater', 'style_code' => 'B00001', 'price' => 100000, 'status' => 'active']);
+        $product->colours()->create(['name' => 'Grey', 'code' => '100'])->images()->create(['path' => 'products/grey.jpg']);
+
+        Livewire::test(ManageHomePage::class)
+            ->fillForm(['sections' => [
+                Str::uuid()->toString() => ['type' => 'offer_slider', 'data' => [
+                    'tag' => 'New Year Sale', 'title' => 'Up to 30% off', 'speed' => 'fast', 'link' => '/collections/new-year',
+                    'items' => [Str::uuid()->toString() => ['product_id' => $product->id, 'badge' => '25% OFF']],
+                ]],
+            ]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        // Reopening the admin page and saving again keeps the products.
+        Livewire::test(ManageHomePage::class)->call('save')->assertHasNoFormErrors();
+        $this->assertSame('offer_slider', Setting::get('home_sections')[0]['type']);
+
+        $this->get('/')->assertOk()->assertSeeInOrder(['New Year Sale', 'Up to 30% off', 'Bow Sweater', '25% OFF']);
+    }
+
     public function test_admin_can_add_a_what_we_offer_section(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'staff']));

@@ -49,6 +49,9 @@ class ShopController extends Controller
     private function resolveSections(array $sections): array
     {
         return collect($sections)->map(function (array $section) {
+            if (($section['type'] ?? null) === 'offer_slider') {
+                return $this->resolveOfferSlider($section);
+            }
             if (($section['type'] ?? null) !== 'products') {
                 return $section;
             }
@@ -91,6 +94,25 @@ class ShopController extends Controller
 
             return $section['data']['products']->isEmpty() ? null : $section;
         })->filter()->values()->all();
+    }
+
+    /** Offer slider: the chosen products in the chosen order, each with its discount badge; hidden ones are dropped. */
+    private function resolveOfferSlider(array $section): ?array
+    {
+        $items = collect($section['data']['items'] ?? [])->filter(fn ($i) => filled($i['product_id'] ?? null));
+        $products = Product::visible()->with('colours.images')->whereIn('id', $items->pluck('product_id'))->get()->keyBy('id');
+
+        $section['data']['slides'] = $items
+            ->map(function ($i) use ($products) {
+                $product = $products->get((int) $i['product_id']);
+                $image = $product?->colours->first()?->images->first();
+
+                return $product && $image ? ['product' => $product, 'image' => $image, 'badge' => $i['badge'] ?? ''] : null;
+            })
+            ->filter()->values()->all();
+        $section['data']['link'] = filled($section['data']['link'] ?? null) ? $section['data']['link'] : route('shop.new');
+
+        return $section['data']['slides'] ? $section : null;
     }
 
     public function category(Request $request, Category $category): View

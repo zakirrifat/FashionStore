@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Category;
 use App\Models\Collection;
+use App\Models\Product;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -82,6 +83,7 @@ class ManageHomePage extends Page
                         $this->heroBlock(),
                         $this->doubleBannerBlock(),
                         $this->productsBlock(),
+                        $this->offerSliderBlock(),
                         $this->tilesBlock(),
                         $this->textBlock(),
                         $this->aboutBlock(),
@@ -233,6 +235,43 @@ class ManageHomePage extends Page
                 Select::make('limit')->label('How many')->options([4 => 4, 8 => 8, 12 => 12])->default(4)->required(),
                 TextInput::make('link_text')->label('Link text')->placeholder('Show all'),
                 self::link('link')->helperText('Leave empty to link to the full list automatically: all new arrivals, all featured products, or the chosen collection or category.'),
+            ]);
+    }
+
+    /** Sale banner: product photos slide past on their own, each with a discount badge; any photo opens the offer page. */
+    private function offerSliderBlock(): Block
+    {
+        return Block::make('offer_slider')
+            ->label(fn (?array $state) => 'Offer slider'.(filled($state['tag'] ?? null) ? ' — '.$state['tag'] : ''))
+            ->icon('heroicon-o-receipt-percent')
+            ->columns(2)
+            ->schema([
+                TextInput::make('tag')->label('Small label')->required()->maxLength(40)->placeholder('New Year Sale'),
+                TextInput::make('title')->label('Heading')->required()->maxLength(80)->placeholder('Up to 30% off'),
+                TextInput::make('text')->label('Short line (optional)')->maxLength(160)->placeholder('On selected knitwear. Ask for price to get your offer.')->columnSpanFull(),
+                TextInput::make('button_text')->label('Button text')->maxLength(40)->placeholder('Shop the offer'),
+                self::link('link')
+                    ->label('Where the photos and button go')
+                    ->helperText('For example a collection with the offer products, like /collections/new-year-sale. Leave empty for New arrivals.'),
+                Select::make('speed')->label('Slide speed')->options(['slow' => 'Slow', 'normal' => 'Normal', 'fast' => 'Fast'])->default('normal')->required(),
+                Repeater::make('items')
+                    ->label('Products in the slider')
+                    ->helperText('Pick each product and type its discount. Drag to reorder. Hidden products are left out automatically.')
+                    ->addActionLabel('Add product')
+                    ->minItems(1)
+                    ->maxItems(20)
+                    ->reorderableWithDragAndDrop()
+                    ->grid(2)
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        Select::make('product_id')
+                            ->label('Product')
+                            ->options(fn () => Product::orderBy('name')->pluck('name', 'id'))
+                            ->searchable()
+                            ->required(),
+                        TextInput::make('badge')->label('Discount')->required()->maxLength(20)->placeholder('20% OFF'),
+                    ]),
             ]);
     }
 

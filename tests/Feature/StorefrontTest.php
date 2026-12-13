@@ -120,6 +120,45 @@ class StorefrontTest extends TestCase
         $this->get('/featured')->assertOk()->assertSee('Leather Jacket')->assertDontSee('Linen Shirt');
     }
 
+    public function test_offer_slider_shows_chosen_products_with_badges_and_links_to_offer_page(): void
+    {
+        $jacket = $this->product();
+        $shirt = $this->product(['name' => 'Linen Shirt', 'slug' => 'linen-shirt', 'style_code' => 'S00001']);
+        $draft = $this->product(['name' => 'Secret Coat', 'slug' => 'secret-coat', 'style_code' => 'C00001', 'status' => 'draft']);
+
+        \App\Models\Setting::saveMany(['home_sections' => [
+            ['type' => 'offer_slider', 'data' => [
+                'tag' => 'New Year Sale', 'title' => 'Up to 30% off', 'text' => null, 'button_text' => null,
+                'link' => '/collections/new-year', 'speed' => 'normal',
+                'items' => [
+                    ['product_id' => $shirt->id, 'badge' => '30% OFF'],
+                    ['product_id' => $jacket->id, 'badge' => '20% OFF'],
+                    ['product_id' => $draft->id, 'badge' => '50% OFF'],
+                ],
+            ]],
+        ]]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('New Year Sale')
+            ->assertSee('Up to 30% off')
+            ->assertSee('Shop the offer')
+            ->assertSeeInOrder(['Linen Shirt', '30% OFF', 'Leather Jacket', '20% OFF'])
+            ->assertSee('href="/collections/new-year"', false)
+            ->assertDontSee('Secret Coat')
+            ->assertDontSee('50% OFF');
+    }
+
+    public function test_offer_slider_with_only_hidden_products_is_left_out(): void
+    {
+        $draft = $this->product(['status' => 'draft']);
+
+        \App\Models\Setting::saveMany(['home_sections' => [
+            ['type' => 'offer_slider', 'data' => ['tag' => 'New Year Sale', 'title' => 'Up to 30% off', 'link' => null, 'items' => [['product_id' => $draft->id, 'badge' => '20% OFF']]]],
+        ]]);
+
+        $this->get('/')->assertOk()->assertDontSee('New Year Sale');
+    }
+
     public function test_inactive_category_is_not_found(): void
     {
         $this->man->update(['is_active' => false]);

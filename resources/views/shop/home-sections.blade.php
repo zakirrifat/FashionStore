@@ -242,6 +242,48 @@
                 </section>
                 @break
 
+            {{-- ───── Offer slider: photos glide past on their own (pause on hover); every photo opens the offer page ───── --}}
+            @case('offer_slider')
+                @php
+                    // Repeat the photos until one run is wider than a screen, then show that run twice so the loop is seamless.
+                    $run = $d['slides'];
+                    while (count($run) < 8) { $run = array_merge($run, $d['slides']); }
+                    $perPhoto = ['slow' => 6, 'normal' => 4, 'fast' => 2.5][$d['speed'] ?? 'normal'] ?? 4;
+                @endphp
+                <section class="section">
+                    <div class="gutter flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 md:mb-10" data-reveal>
+                        <div>
+                            <span class="inline-block bg-ink text-paper eyebrow text-[10px] px-3 py-1.5">{{ $d['tag'] }}</span>
+                            <h2 class="h1 mt-4">{{ $d['title'] }}</h2>
+                            @if (filled($d['text'] ?? null))
+                                <p class="text-mute mt-3 max-w-md">{{ $d['text'] }}</p>
+                            @endif
+                        </div>
+                        <a href="{{ $d['link'] }}" class="btn-line self-start md:self-auto shrink-0">{{ ($d['button_text'] ?? null) ?: 'Shop the offer' }} →</a>
+                    </div>
+                    <div class="group/offer overflow-hidden" role="region" aria-label="{{ $d['tag'] }}">
+                        <div class="marquee flex w-max group-hover/offer:[animation-play-state:paused] motion-reduce:[animation:none]" style="animation-duration: {{ count($run) * $perPhoto }}s">
+                            @foreach ([false, true] as $copy)
+                                @foreach ($run as $i => $slide)
+                                    @php $repeat = $copy || $i >= count($d['slides']); @endphp
+                                    <a href="{{ $d['link'] }}" class="group shrink-0 block w-[46vw] sm:w-[34vw] md:w-[24vw] lg:w-[18vw] xl:w-[15vw] mr-2 md:mr-3"
+                                       @if ($repeat) aria-hidden="true" tabindex="-1" @endif>
+                                        <div class="relative aspect-[3/4] overflow-hidden bg-paper-2">
+                                            <img src="{{ $slide['image']->url(600) }}" alt="{{ $repeat ? '' : $slide['product']->name }}" loading="lazy" decoding="async"
+                                                 class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1600ms] ease-[var(--ease-out-quint)] group-hover:scale-[1.05]">
+                                            @if (filled($slide['badge']))
+                                                <span class="absolute top-3 left-3 bg-sale text-white eyebrow text-[11px] font-medium px-2.5 py-1.5">{{ $slide['badge'] }}</span>
+                                            @endif
+                                        </div>
+                                        <p class="mt-3 text-[13px] truncate">{{ $slide['product']->name }}</p>
+                                    </a>
+                                @endforeach
+                            @endforeach
+                        </div>
+                    </div>
+                </section>
+                @break
+
             {{-- ───── Image tiles ───── --}}
             @case('tiles')
                 @php $n = (int) ($d['columns'] ?? 4); $cols = [2 => 'md:grid-cols-2', 3 => 'md:grid-cols-3', 4 => 'md:grid-cols-4'][$n] ?? 'md:grid-cols-4'; @endphp
