@@ -92,7 +92,7 @@
                 @if ($settings['contact_phone'])
                     <div>
                         <dt class="label text-mute mb-0.5">Phone</dt>
-                        <dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings['contact_phone']) }}" class="link-u">{{ $settings['contact_phone'] }}</a></dd>
+                        <dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings['contact_phone']) }}">{{ $settings['contact_phone'] }}</a></dd>
                     </div>
                 @endif
                 @if ($settings['contact_hours'])
