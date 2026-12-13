@@ -86,7 +86,7 @@
                                 {{-- Phones keep text below the picture, so the picture isn't darkened --}}
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/5 to-black/25 pointer-events-none max-md:hidden"></div>
                             @endif
-                            <div class="absolute inset-x-0 bottom-0 gutter pb-2 md:pb-28 max-md:text-day {{ $light ? 'text-day' : 'text-night' }}" data-slide-text>
+                            <div class="absolute inset-x-0 bottom-0 gutter pb-2 md:pb-20 max-md:text-day {{ $light ? 'text-day' : 'text-night' }}" data-slide-text>
                                 <div class="max-w-5xl">
                                     @if (filled($s['eyebrow'] ?? null))
                                         <p class="eyebrow mb-1 md:mb-5" data-reveal style="--d: 200ms">{{ $s['eyebrow'] }}</p>
@@ -107,7 +107,7 @@
                     @if ($count > 1)
                         {{-- Line indicators: each fills up while its slide is showing --}}
                         <div class="absolute z-20 bottom-0.5 md:bottom-10 inset-x-0 gutter flex items-center gap-6">
-                            <div class="flex {{ $count > 8 ? 'gap-1' : 'gap-2' }} flex-1 {{ $count > 6 ? 'max-w-2xl' : 'max-w-md' }}">
+                            <div class="flex {{ $count > 8 ? 'gap-1' : 'gap-2' }} w-full mx-auto {{ $count > 6 ? 'max-w-2xl' : 'max-w-md' }}">
                                 @foreach ($slides as $i => $s)
                                     <button type="button" @click="go({{ $i }})" class="group relative flex-1 py-3" aria-label="Show slide {{ $i + 1 }}" :aria-current="(index === {{ $i }}).toString()">
                                         <span class="block h-[2px] bg-day/35 overflow-hidden">
@@ -119,7 +119,7 @@
                                     </button>
                                 @endforeach
                             </div>
-                            <div class="hidden md:flex gap-2 ml-auto">
+                            <div class="hidden md:flex gap-2 absolute right-8 xl:right-10 top-1/2 -translate-y-1/2">
                                 <button type="button" @click="prev()" aria-label="Previous slide"
                                         class="w-11 h-11 grid place-items-center border border-day/40 text-day hover:bg-day hover:text-night transition-colors duration-300">←</button>
                                 <button type="button" @click="next()" aria-label="Next slide"
