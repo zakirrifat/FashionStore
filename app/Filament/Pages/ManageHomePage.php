@@ -232,7 +232,7 @@ class ManageHomePage extends Page
                     ->required(fn (Get $get) => $get('source') === 'category'),
                 Select::make('limit')->label('How many')->options([4 => 4, 8 => 8, 12 => 12])->default(4)->required(),
                 TextInput::make('link_text')->label('Link text')->placeholder('Shop all'),
-                self::link('link')->helperText('Leave empty to link to the chosen collection or category automatically.'),
+                self::link('link')->helperText('Leave empty to link to the full list automatically: all new arrivals, all featured products, or the chosen collection or category.'),
             ]);
     }
 
