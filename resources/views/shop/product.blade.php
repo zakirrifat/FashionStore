@@ -263,7 +263,8 @@
              x-transition:enter="transition duration-500 ease-[var(--ease-out-quint)]" x-transition:enter-start="opacity-0 scale-[1.02]"
              x-transition:leave="transition duration-300" x-transition:leave-end="opacity-0">
             <div class="absolute inset-0 overflow-auto touch-pinch-zoom flex items-center justify-center" data-lenis-prevent
-                 @mousemove="pan($event)" @click="zoom = !zoom">
+                 @mousemove="pan($event)" @click="zoom = !zoom"
+                 @touchstart.passive="swipeStart($event)" @touchend="swipeEnd($event)">
                 <template x-for="(img, i) in images" :key="i">
                     <img x-show="index === i" :src="img.src" :alt="img.alt"
                          class="max-h-full max-w-full object-contain transition-transform duration-500 ease-[var(--ease-out-quint)] select-none"
