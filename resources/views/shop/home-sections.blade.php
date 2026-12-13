@@ -252,14 +252,14 @@
                 @endphp
                 <section class="section">
                     <div class="gutter flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 md:mb-10" data-reveal>
-                        <div>
+                        <div class="min-w-0 md:flex-1">
                             <span class="inline-block bg-ink text-paper eyebrow text-[10px] px-3 py-1.5">{{ $d['tag'] }}</span>
                             <h2 class="h1 mt-4">{{ $d['title'] }}</h2>
                             @if (filled($d['text'] ?? null))
                                 <p class="text-mute mt-3 max-w-md">{{ $d['text'] }}</p>
                             @endif
                         </div>
-                        <a href="{{ $d['link'] }}" class="btn-line self-start md:self-auto shrink-0">{{ ($d['button_text'] ?? null) ?: 'Shop the offer' }} →</a>
+                        <a href="{{ $d['link'] }}" class="btn-line w-auto! self-start md:self-auto shrink-0">{{ ($d['button_text'] ?? null) ?: 'Shop the offer' }} →</a>
                     </div>
                     <div class="group/offer overflow-hidden" role="region" aria-label="{{ $d['tag'] }}">
                         <div class="marquee flex w-max group-hover/offer:[animation-play-state:paused] motion-reduce:[animation:none]" style="animation-duration: {{ count($run) * $perPhoto }}s">
