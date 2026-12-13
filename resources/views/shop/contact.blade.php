@@ -18,8 +18,7 @@
                      class="absolute inset-0 -z-20 w-full h-full object-cover">
                 <div class="absolute inset-0 -z-10 bg-paper-2 {{ $contactTint }}" aria-hidden="true"></div>
             @endif
-            @include('shop.partials.hanger-mark', ['align' => 'start'])
-            <h1 class="h1 mb-6 md:text-[clamp(2rem,3.6vw,3.25rem)] whitespace-nowrap" data-split>Contact us</h1>
+            <h1 class="h1 mb-6 text-center md:text-[clamp(2rem,3.6vw,3.25rem)] whitespace-nowrap" data-split>Contact us</h1>
             <dl class="space-y-4">
                 @if ($settings['contact_email'])
                     <div>
