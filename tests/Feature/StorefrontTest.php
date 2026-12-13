@@ -120,7 +120,7 @@ class StorefrontTest extends TestCase
         $this->get('/featured')->assertOk()->assertSee('Leather Jacket')->assertDontSee('Linen Shirt');
     }
 
-    public function test_offer_slider_shows_chosen_products_with_badges_and_links_to_offer_page(): void
+    public function test_offer_slider_shows_chosen_products_with_badges_and_links(): void
     {
         $jacket = $this->product();
         $shirt = $this->product(['name' => 'Linen Shirt', 'slug' => 'linen-shirt', 'style_code' => 'S00001']);
@@ -144,6 +144,8 @@ class StorefrontTest extends TestCase
             ->assertSee('Shop the offer')
             ->assertSeeInOrder(['Linen Shirt', '30% OFF', 'Leather Jacket', '20% OFF'])
             ->assertSee('href="/collections/new-year"', false)
+            ->assertSee('href="'.$shirt->url($shirt->colours->first()).'"', false)   // a photo opens its own product
+            ->assertSee('href="'.$jacket->url($jacket->colours->first()).'"', false)
             ->assertDontSee('Secret Coat')
             ->assertDontSee('50% OFF');
     }

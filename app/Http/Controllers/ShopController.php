@@ -107,7 +107,7 @@ class ShopController extends Controller
                 $product = $products->get((int) $i['product_id']);
                 $image = $product?->colours->first()?->images->first();
 
-                return $product && $image ? ['product' => $product, 'image' => $image, 'badge' => $i['badge'] ?? ''] : null;
+                return $product && $image ? ['product' => $product, 'image' => $image, 'url' => $product->url($product->colours->first()), 'badge' => $i['badge'] ?? ''] : null;
             })
             ->filter()->values()->all();
         $section['data']['link'] = filled($section['data']['link'] ?? null) ? $section['data']['link'] : route('shop.new');

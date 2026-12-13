@@ -242,7 +242,7 @@
                 </section>
                 @break
 
-            {{-- ───── Offer slider: photos glide past on their own (pause on hover); every photo opens the offer page ───── --}}
+            {{-- ───── Offer slider: photos glide past on their own (pause on hover); each photo opens its product, the button opens the offer page ───── --}}
             @case('offer_slider')
                 @php
                     // Repeat the photos until one run is wider than a screen, then show that run twice so the loop is seamless.
@@ -266,7 +266,7 @@
                             @foreach ([false, true] as $copy)
                                 @foreach ($run as $i => $slide)
                                     @php $repeat = $copy || $i >= count($d['slides']); @endphp
-                                    <a href="{{ $d['link'] }}" class="group shrink-0 block w-[46vw] sm:w-[34vw] md:w-[24vw] lg:w-[18vw] xl:w-[15vw] mr-2 md:mr-3"
+                                    <a href="{{ $slide['url'] }}" class="group shrink-0 block w-[46vw] sm:w-[34vw] md:w-[24vw] lg:w-[18vw] xl:w-[15vw] mr-2 md:mr-3"
                                        @if ($repeat) aria-hidden="true" tabindex="-1" @endif>
                                         <div class="relative aspect-[3/4] overflow-hidden bg-paper-2">
                                             <img src="{{ $slide['image']->url(600) }}" alt="{{ $repeat ? '' : $slide['product']->name }}" loading="lazy" decoding="async"

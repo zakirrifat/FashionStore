@@ -238,7 +238,7 @@ class ManageHomePage extends Page
             ]);
     }
 
-    /** Sale banner: product photos slide past on their own, each with a discount badge; any photo opens the offer page. */
+    /** Sale banner: product photos slide past on their own, each with a discount badge; a photo opens its product, the button the offer page. */
     private function offerSliderBlock(): Block
     {
         return Block::make('offer_slider')
@@ -251,8 +251,8 @@ class ManageHomePage extends Page
                 TextInput::make('text')->label('Short line (optional)')->maxLength(160)->placeholder('On selected knitwear. Ask for price to get your offer.')->columnSpanFull(),
                 TextInput::make('button_text')->label('Button text')->maxLength(40)->placeholder('Shop the offer'),
                 self::link('link')
-                    ->label('Where the photos and button go')
-                    ->helperText('For example a collection with the offer products, like /collections/new-year-sale. Leave empty for New arrivals.'),
+                    ->label('Where the button goes')
+                    ->helperText('For example a collection with the offer products, like /collections/new-year-sale. Leave empty for New arrivals. Each photo opens its own product page.'),
                 Select::make('speed')->label('Slide speed')->options(['slow' => 'Slow', 'normal' => 'Normal', 'fast' => 'Fast'])->default('normal')->required(),
                 Repeater::make('items')
                     ->label('Products in the slider')
