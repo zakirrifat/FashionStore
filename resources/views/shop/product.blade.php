@@ -297,7 +297,7 @@
              x-transition:leave="transition duration-300" x-transition:leave-end="translate-x-full">
             <div class="drawer-head">
                 <span class="label">Size guide — {{ $sizeGuide->name }}</span>
-                <button type="button" class="label link-draw" @click="open = false">Close</button>
+                <button type="button" class="w-10 h-10 grid place-items-center rounded-full border border-current transition-colors duration-300 hover:bg-red-600 hover:border-red-600 hover:text-white focus-visible:bg-red-600 focus-visible:border-red-600 focus-visible:text-white" @click="open = false" aria-label="Close"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
             </div>
             <div class="flex-1 overflow-y-auto px-6 py-8 rich" data-lenis-prevent>{!! $sizeGuide->bodyHtml() !!}</div>
         </div>
