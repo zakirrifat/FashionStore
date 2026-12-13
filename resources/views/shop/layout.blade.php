@@ -337,7 +337,7 @@
            x-transition:leave="transition duration-300 ease-in" x-transition:leave-end="translate-x-full">
         <div class="drawer-head">
             <span class="label">Bag <span x-text="'(' + $store.bag.count + ')'"></span></span>
-            <button class="label link-draw" @click="$store.bag.close()">Close</button>
+            <button type="button" class="w-10 h-10 grid place-items-center rounded-full border border-current transition-colors duration-300 hover:bg-red-600 hover:border-red-600 hover:text-white focus-visible:bg-red-600 focus-visible:border-red-600 focus-visible:text-white" @click="$store.bag.close()" aria-label="Close"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
         </div>
         <div class="relative flex-1 min-h-0 flex flex-col" :class="$store.bag.loading && 'opacity-60 pointer-events-none'" x-html="$store.bag.html"
              @submit.prevent="$store.bag.submit($event.target)"

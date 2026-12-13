@@ -122,7 +122,7 @@
                     @if ($searchTerm)<input type="hidden" name="q" value="{{ $searchTerm }}">@endif
                     <div class="drawer-head">
                         <span class="label">Filter &amp; sort</span>
-                        <button type="button" class="label link-draw" @click="filters = false">Close</button>
+                        <button type="button" class="w-10 h-10 grid place-items-center rounded-full border border-current transition-colors duration-300 hover:bg-red-600 hover:border-red-600 hover:text-white focus-visible:bg-red-600 focus-visible:border-red-600 focus-visible:text-white" @click="filters = false" aria-label="Close"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
                     </div>
                     <div class="flex-1 overflow-y-auto px-6 py-6 space-y-2" data-lenis-prevent>
                         <details class="border-b border-line pb-5" open x-data="{ o: true }">
