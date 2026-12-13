@@ -52,7 +52,7 @@ class AdminNotifier
             $product = $enquiry->product_name.($enquiry->optionsLabel() ? ' ('.$enquiry->optionsLabel().')' : '');
 
             self::send('enquiry:'.$enquiry->id, Notification::make()
-                ->title('New price enquiry from '.e($enquiry->name))
+                ->title(($enquiry->isList() ? 'New enquiry list from ' : 'New price enquiry from ').e($enquiry->name))
                 ->body(e($product))
                 ->icon('heroicon-o-chat-bubble-left-ellipsis')
                 ->iconColor('warning')

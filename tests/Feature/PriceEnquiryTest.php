@@ -6,6 +6,7 @@ use App\Filament\Resources\PriceEnquiries\Pages\ListPriceEnquiries;
 use App\Models\PriceEnquiry;
 use App\Models\Product;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -267,5 +268,112 @@ class PriceEnquiryTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'customer']));
         $this->get('/admin/price-enquiries')->assertForbidden();
+    }
+
+    /* ───── Enquiry list: several products in one request ───── */
+
+    private function listPayload(array $items, array $contact = []): array
+    {
+        return ['items' => $items] + $contact + ['name' => 'Global Buyer', 'phone' => '+49 30 1234567', 'email' => 'buyer@shop.test'];
+    }
+
+    public function test_product_page_and_header_offer_the_enquiry_list(): void
+    {
+        $this->product();
+
+        $this->get('/p/linen-shirt')->assertOk()
+            ->assertSee('Add to enquiry list')
+            ->assertSee('aria-label="Enquiry list"', false);
+    }
+
+    public function test_buyer_can_send_one_request_for_several_products_with_quantities(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        \App\Models\Setting::saveMany(['contact_email' => 'owner@shop.test']);
+
+        $shirt = $this->product();
+        $jumper = $this->product(['name' => 'Wool Jumper', 'slug' => 'wool-jumper', 'style_code' => 'S00002']);
+        $shirtColour = $shirt->colours->first() ?? $shirt->colours()->first();
+        $shirtM = $shirtColour->variants()->first();
+        $hidden = $this->product(['name' => 'Draft Coat', 'slug' => 'draft-coat', 'style_code' => 'S00003', 'status' => 'draft']);
+
+        $this->postJson('/enquiry/list', $this->listPayload([
+            ['product_id' => $shirt->id, 'colour_id' => $shirtColour->id, 'variant_id' => $shirtM->id, 'quantity' => 500],
+            ['product_id' => $jumper->id, 'colour_id' => null, 'variant_id' => null, 'quantity' => null],
+            ['product_id' => $hidden->id, 'quantity' => 10],          // no longer for sale: skipped
+        ], ['message' => 'Delivery to Berlin']))->assertOk()->assertJson(['ok' => true]);
+
+        $enquiry = PriceEnquiry::with('items')->sole();
+        $this->assertSame('2 products: Linen Shirt, Wool Jumper', $enquiry->product_name);
+        $this->assertNull($enquiry->product_id);
+        $this->assertSame('new', $enquiry->status);
+        $this->assertTrue($enquiry->isList());
+
+        $this->assertSame(['Linen Shirt', 'Wool Jumper'], $enquiry->items->pluck('product_name')->all());
+        $this->assertSame([500, null], $enquiry->items->pluck('quantity')->all());
+        $this->assertSame(['Black', null], $enquiry->items->pluck('colour')->all());
+        $this->assertSame(['M', null], $enquiry->items->pluck('size')->all());
+        $this->assertSame(['S00001-900-M', 'S00002'], $enquiry->items->pluck('sku')->all());
+
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\NewPriceEnquiry::class, function ($mail) {
+            $html = $mail->render();
+
+            return $mail->hasTo('owner@shop.test')
+                && str_starts_with($mail->envelope()->subject, 'Enquiry list: 2 products')
+                && str_contains($html, 'Wool Jumper')
+                && str_contains($html, '500 pcs')
+                && str_contains($html, 'Delivery to Berlin');
+        });
+    }
+
+    public function test_enquiry_list_checks_items_and_quantities(): void
+    {
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $shirt = $this->product();
+        $draft = $this->product(['name' => 'Draft Coat', 'slug' => 'draft-coat', 'style_code' => 'S00003', 'status' => 'draft']);
+
+        $this->postJson('/enquiry/list', $this->listPayload([]))->assertJsonValidationErrors('items');
+        $this->postJson('/enquiry/list', $this->listPayload([['product_id' => $shirt->id, 'quantity' => 0]]))
+            ->assertJsonValidationErrors('items.0.quantity');
+        $this->postJson('/enquiry/list', $this->listPayload([['product_id' => $shirt->id, 'quantity' => 'lots']]))
+            ->assertJsonValidationErrors('items.0.quantity');
+        $this->postJson('/enquiry/list', $this->listPayload([['product_id' => $draft->id]]))
+            ->assertJsonValidationErrors('items');
+        $this->postJson('/enquiry/list', $this->listPayload(array_fill(0, 51, ['product_id' => $shirt->id])))
+            ->assertJsonValidationErrors('items');
+        $this->postJson('/enquiry/list', $this->listPayload([['product_id' => $shirt->id]], ['phone' => 'call me']))
+            ->assertJsonValidationErrors('phone');
+
+        $this->assertSame(0, PriceEnquiry::count());
+    }
+
+    public function test_enquiry_list_bot_trap(): void
+    {
+        $shirt = $this->product();
+
+        $this->postJson('/enquiry/list', $this->listPayload([['product_id' => $shirt->id]], ['website' => 'spam.example']))->assertOk();
+
+        $this->assertSame(0, PriceEnquiry::count());
+    }
+
+    public function test_admin_sees_every_product_and_quantity_of_an_enquiry_list(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        $shirt = $this->product();
+        $enquiry = $this->enquiry(['product_name' => '2 products: Linen Shirt, Wool Jumper', 'colour' => null, 'size' => null]);
+        $enquiry->items()->createMany([
+            ['product_id' => $shirt->id, 'product_name' => 'Linen Shirt', 'colour' => 'Black', 'size' => 'M', 'sku' => 'S00001-900-M', 'quantity' => 1200],
+            ['product_name' => 'Wool Jumper', 'quantity' => null],
+        ]);
+
+        $this->get('/admin/price-enquiries')->assertOk()->assertSee('Enquiry list');
+
+        // What the "View" window shows
+        $page = Livewire::test(ListPriceEnquiries::class)->mountAction(TestAction::make('view')->table($enquiry));
+        $html = $page->instance()->getSchema('mountedActionSchema0')->toHtml();
+
+        foreach (['Enquiry list — 2 products', 'Linen Shirt', 'Black · M', 'S00001-900-M', '1,200 pcs', 'Wool Jumper', 'Not given'] as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
     }
 }

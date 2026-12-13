@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PriceEnquiry extends Model
 {
@@ -30,6 +31,17 @@ class PriceEnquiry extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+
+    /** Products in an "enquiry list" request (empty for a single "Ask for price"). */
+    public function items(): HasMany
+    {
+        return $this->hasMany(PriceEnquiryItem::class)->orderBy('id');
+    }
+
+    public function isList(): bool
+    {
+        return $this->items()->exists();
     }
 
     /** "Black · M" — the options the customer picked, if any. */

@@ -15,7 +15,7 @@
     $saved = \App\Support\Wishlist::has($product, $colour);
     $enquiry = [
         'id' => $product->id, 'name' => $product->name, 'image' => $images->first()?->url(400),
-        'colourId' => $colour->id, 'colour' => $colour->name,
+        'colourId' => $colour->id, 'colour' => $colour->name, 'url' => $product->url($colour),
     ];
 @endphp
 
@@ -181,6 +181,9 @@
                 <div class="{{ $sizes->isNotEmpty() ? 'mt-4' : 'mt-8' }} space-y-2" data-reveal style="--d: 400ms" x-ref="buy"
                      x-init="new IntersectionObserver(([e]) => $dispatch('buy-visible', e.isIntersecting)).observe($el)">
                     <button type="button" class="btn-black" @click="ask(@js($enquiry))">Ask for price</button>
+                    <button type="button" class="btn-line" @click="inList(@js($enquiry)) ? $store.enquiryList.show() : addToList(@js($enquiry))">
+                        <span x-text="inList(@js($enquiry)) ? 'In your enquiry list – view' : 'Add to enquiry list'">Add to enquiry list</span>
+                    </button>
                     @unless ($inStock)
                         <p class="text-[12px] text-mute">Currently sold out — ask us and we’ll let you know when it’s back.</p>
                     @endunless

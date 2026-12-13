@@ -29,6 +29,7 @@ class PriceEnquiriesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->withCount('items'))
             ->defaultSort('created_at', 'desc')
             ->recordClasses(fn (PriceEnquiry $r) => $r->status === 'new' ? 'font-semibold' : null)
             ->columns([
@@ -39,7 +40,7 @@ class PriceEnquiriesTable
                     ->description(fn (PriceEnquiry $r) => $r->phone),
                 TextColumn::make('email')->searchable()->placeholder('—')->toggleable(),
                 TextColumn::make('product_name')->label('Product')->searchable()->wrap()
-                    ->description(fn (PriceEnquiry $r) => $r->optionsLabel() ?: null),
+                    ->description(fn (PriceEnquiry $r) => $r->items_count ? 'Enquiry list' : ($r->optionsLabel() ?: null)),
                 TextColumn::make('message')->limit(50)->placeholder('—')->toggleable(),
                 TextColumn::make('created_at')->label('Received')->since()->sortable(),
             ])

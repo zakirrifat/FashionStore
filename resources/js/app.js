@@ -182,6 +182,121 @@ Alpine.store('enquiry', {
 /* ═════════════ Components ═════════════ */
 
 /** Heart / wishlist button. */
+/**
+ * Enquiry list: buyers collect several products (colour, size, quantity) and send one price request.
+ * Kept in this browser (localStorage), so no account is needed. Panel in partials/enquiry-list.blade.php.
+ */
+const ENQUIRY_LIST_KEY = 'enquiryList';
+const ENQUIRY_LIST_MAX = 50;
+
+Alpine.store('enquiryList', {
+    items: (() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(ENQUIRY_LIST_KEY) || '[]');
+            return Array.isArray(saved) ? saved.filter((i) => i && i.id) : [];
+        } catch {
+            return [];
+        }
+    })(),
+    open: false,
+    form: { name: '', phone: '', email: '', message: '', website: '' },
+    errors: {},
+    sending: false,
+    sent: false,
+    thanks: '',
+    get count() {
+        return this.items.length;
+    },
+    key(item) {
+        return [item.id, item.colourId || 0, item.variantId || 0].join('-');
+    },
+    has(item) {
+        const key = this.key(item);
+        return this.items.some((i) => i.key === key);
+    },
+    save() {
+        try {
+            localStorage.setItem(ENQUIRY_LIST_KEY, JSON.stringify(this.items));
+        } catch {
+            /* private browsing: the list still works until the page is closed */
+        }
+    },
+    /** add({ id, name, image, url, colourId, colour, variantId, size }) */
+    add(item) {
+        if (this.has(item)) {
+            Alpine.store('toast').show('Already in your enquiry list');
+            return;
+        }
+        if (this.items.length >= ENQUIRY_LIST_MAX) {
+            Alpine.store('toast').show(`Your enquiry list can hold up to ${ENQUIRY_LIST_MAX} products`, 'warn');
+            return;
+        }
+        this.items.push({ ...item, key: this.key(item), qty: '' });
+        this.save();
+        this.sent = false;
+        Alpine.store('toast').show(`Added to your enquiry list (${this.items.length})`);
+    },
+    remove(key) {
+        this.items = this.items.filter((i) => i.key !== key);
+        this.save();
+    },
+    show() {
+        this.open = true;
+        this.errors = {};
+        if (this.sent && this.items.length) this.sent = false;
+    },
+    close() {
+        this.open = false;
+    },
+    async submit() {
+        if (this.sending || !this.items.length) return;
+        this.sending = true;
+        this.errors = {};
+        try {
+            const { data } = await window.axios.post('/enquiry/list', {
+                items: this.items.map((i) => ({
+                    product_id: i.id,
+                    colour_id: i.colourId || null,
+                    variant_id: i.variantId || null,
+                    quantity: i.qty === '' || i.qty === null ? null : Number(i.qty),
+                })),
+                ...this.form,
+            });
+            this.thanks = data.message;
+            this.sent = true;
+            this.items = [];
+            this.form.message = '';
+            this.save();
+        } catch (e) {
+            const status = e.response?.status;
+            if (status === 422) {
+                const errors = e.response.data.errors || {};
+                this.errors = Object.fromEntries(Object.entries(errors).map(([k, v]) => [k, v[0]]));
+                // "items.2.quantity" → show it on that row's quantity box
+                if (Object.keys(errors).some((k) => k.startsWith('items.'))) {
+                    this.errors.form = this.errors.form || 'Please check the quantities in your list.';
+                }
+            } else if (status === 429) {
+                this.errors = { form: 'You’ve sent several requests already. Please try again in a few minutes.' };
+            } else {
+                this.errors = { form: 'Sorry, something went wrong. Please try again.' };
+            }
+        } finally {
+            this.sending = false;
+        }
+    },
+});
+
+// Keep the list in step when it changes in another tab.
+window.addEventListener('storage', (e) => {
+    if (e.key !== ENQUIRY_LIST_KEY) return;
+    try {
+        Alpine.store('enquiryList').items = JSON.parse(e.newValue || '[]');
+    } catch {
+        /* ignore */
+    }
+});
+
 Alpine.data('wishlistButton', (productId, colourId, saved) => ({
     saved,
     busy: false,
@@ -522,6 +637,17 @@ Alpine.data('productBuy', (cfg) => ({
         this.message = '';
         await Alpine.store('bag').add(this.selected.id, 1);
         this.adding = false;
+    },
+    /** The product with the chosen colour and (optional) size, as the enquiry list stores it. */
+    listItem(product) {
+        const v = this.selected;
+        return { ...product, variantId: v?.id ?? null, size: v ? [v.size, v.length].filter(Boolean).join(' ') : null };
+    },
+    inList(product) {
+        return Alpine.store('enquiryList').has(this.listItem(product));
+    },
+    addToList(product) {
+        Alpine.store('enquiryList').add(this.listItem(product));
     },
     /** Open "Ask for price" with the chosen colour and (optional) size. */
     ask(product) {

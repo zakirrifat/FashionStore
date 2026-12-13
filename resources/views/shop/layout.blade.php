@@ -109,6 +109,10 @@
             <x-shop.theme-toggle />
 
             <a href="{{ auth()->check() ? route('account.overview') : route('login') }}" class="link-draw hidden md:inline">{{ auth()->check() ? 'Account' : 'Sign in' }}</a>
+            {{-- Enquiry list (saved in the browser, so the count is filled in by script) --}}
+            <button type="button" class="link-draw" @click="$store.enquiryList.show()" aria-label="Enquiry list">
+                <svg class="w-[18px] h-[18px] sm:hidden inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V3h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><span class="hidden sm:inline">Enquiry list</span> <sup x-text="$store.enquiryList.count || ''"></sup>
+            </button>
             @if (config('shop.checkout_enabled'))
                 <a href="{{ route('wishlist') }}" class="link-draw hidden md:inline">Wishlist <sup x-text="$store.wishlist.count || ''">{{ $wishlistCount ?: '' }}</sup></a>
                 <a href="{{ route('bag') }}" class="link-draw" @click.prevent="$store.bag.show()">Bag <sup x-text="$store.bag.count">{{ (int) $bagCount }}</sup></a>
@@ -351,6 +355,7 @@
 @endif
 
 @include('shop.partials.enquiry-modal')
+@include('shop.partials.enquiry-list')
 
 {{-- ───────── Toasts ───────── --}}
 <div x-data class="fixed z-[100] bottom-5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none" aria-live="polite">

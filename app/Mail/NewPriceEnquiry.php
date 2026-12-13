@@ -21,7 +21,7 @@ class NewPriceEnquiry extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Price request: '.$this->enquiry->product_name.' — '.$this->enquiry->name,
+            subject: ($this->enquiry->items->isNotEmpty() ? 'Enquiry list: ' : 'Price request: ').$this->enquiry->product_name.' — '.$this->enquiry->name,
             // "Reply" in the mail app goes straight to the customer when they gave an email.
             replyTo: $this->enquiry->email ? [new Address($this->enquiry->email, $this->enquiry->name)] : [],
         );
@@ -33,6 +33,7 @@ class NewPriceEnquiry extends Mailable
 
         return new Content(markdown: 'mail.new-price-enquiry', with: [
             'enquiry' => $this->enquiry,
+            'items' => $this->enquiry->items()->with('product')->get(),
             'productUrl' => $product ? $product->url() : null,
             'adminUrl' => PriceEnquiryResource::getUrl('index', panel: 'admin'),
             'tel' => preg_replace('/[^\d+]/', '', $this->enquiry->phone),

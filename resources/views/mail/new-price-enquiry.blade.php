@@ -1,6 +1,17 @@
 <x-mail::message>
 # New price request
 
+@if ($items->isNotEmpty())
+**{{ $enquiry->name }}** sent an enquiry list with {{ $items->count() }} {{ Str::plural('product', $items->count()) }}:
+
+<x-mail::table>
+| Product | Colour / size | Quantity |
+|:--------|:--------------|---------:|
+@foreach ($items as $item)
+| {{ $item->product ? "[{$item->product_name}](".$item->product->url().")" : $item->product_name }}<br>{{ $item->sku }} | {{ collect([$item->colour, $item->size])->filter()->implode(' · ') ?: '—' }} | {{ $item->quantity ? number_format($item->quantity).' pcs' : '—' }} |
+@endforeach
+</x-mail::table>
+@else
 **{{ $enquiry->name }}** would like to know the price of:
 
 @if ($productUrl)
@@ -13,6 +24,7 @@
 @endif
 @if ($enquiry->sku)
 SKU: {{ $enquiry->sku }}
+@endif
 @endif
 
 <x-mail::panel>

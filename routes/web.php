@@ -58,6 +58,9 @@ Route::middleware('checkout')->controller(\App\Http\Controllers\CheckoutControll
 Route::post('/enquiry', [\App\Http\Controllers\EnquiryController::class, 'store'])
     ->name('enquiry.store')
     ->middleware('throttle:5,10');
+Route::post('/enquiry/list', [\App\Http\Controllers\EnquiryController::class, 'storeList'])
+    ->name('enquiry.list')
+    ->middleware('throttle:5,10');
 
 /* ───────── Wishlist (guests and customers) ───────── */
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
