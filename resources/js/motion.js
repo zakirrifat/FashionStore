@@ -94,12 +94,22 @@ function fadeImages(root) {
     });
 }
 
+/**
+ * Children of [data-stagger] appear one after another.
+ * Product rows ([data-rail]) and grids ([data-grid]) only fade: a card that slid up into place
+ * would sit lower than its neighbours for a moment, so the row looked like it was jumping while scrolling.
+ * A sliding row is revealed as a whole (see revealOnScroll), so cards swiped in later are already in place.
+ */
 function staggerChildren(root) {
     root.querySelectorAll('[data-stagger]').forEach((parent) => {
         const step = Number(parent.dataset.stagger) || 70;
+        const cards = parent.matches('[data-rail], [data-grid]');
+        const rail = parent.matches('[data-rail]');
         [...parent.children].forEach((child, i) => {
-            if (!child.hasAttribute('data-reveal')) child.setAttribute('data-reveal', '');
-            if (!child.style.getPropertyValue('--d')) child.style.setProperty('--d', `${(i % 12) * step}ms`);
+            if (!child.hasAttribute('data-reveal')) child.setAttribute('data-reveal', cards ? 'fade' : '');
+            // In a sliding row only the first few cards are on screen; the rest need no delay.
+            const delay = rail ? Math.min(i, 5) * step : (i % 12) * step;
+            if (!child.style.getPropertyValue('--d')) child.style.setProperty('--d', `${delay}ms`);
         });
     });
 }
@@ -163,13 +173,20 @@ function revealOnScroll(root) {
     io ??= new IntersectionObserver(
         (entries) => entries.forEach((entry) => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('is-in');
-                io.unobserve(entry.target);
+                const el = entry.target;
+                // A sliding row: show every card in it at once (cards hidden to the right never "enter" the screen on their own).
+                if (el.matches('[data-rail]')) el.querySelectorAll(':scope > [data-reveal]').forEach((c) => c.classList.add('is-in'));
+                else el.classList.add('is-in');
+                io.unobserve(el);
             }
         }),
         { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
     );
-    items.forEach((el) => io.observe(el));
+    const rails = new Set();
+    items.forEach((el) => {
+        el.parentElement?.matches('[data-rail]') ? rails.add(el.parentElement) : io.observe(el);
+    });
+    rails.forEach((rail) => io.observe(rail));
 }
 
 /** data-parallax="0.15" moves the element slower than the page. */

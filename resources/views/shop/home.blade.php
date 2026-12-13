@@ -75,7 +75,7 @@
     @if ($featured->count() > 1)
         <section class="section">
             @include('shop.partials.section-head', ['title' => 'Featured', 'eyebrow' => 'Selected pieces'])
-            <div class="edge grid grid-cols-2 md:grid-cols-4 gap-x-1 md:gap-x-2" data-stagger="70">
+            <div class="edge grid grid-cols-2 md:grid-cols-4 gap-x-1 md:gap-x-2" data-grid data-stagger="70">
                 @foreach ($featured as $product)
                     @include('shop.partials.product-card')
                 @endforeach
