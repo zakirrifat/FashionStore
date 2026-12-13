@@ -266,7 +266,7 @@
             </form>
         </div>
         <nav class="md:col-span-4 lg:col-span-2 lg:col-start-6" aria-label="Client services" data-reveal style="--d: 80ms">
-            <p class="menu-heading mb-2">Client services</p>
+            <p class="menu-heading mb-2 whitespace-nowrap after:hidden">Client services</p>
             <ul>
                 <li><a href="{{ route('shop.contact') }}" class="foot-link"><span>Contact us</span></a></li>
                 <li><a href="{{ route('shop.faq') }}" class="foot-link"><span>FAQs</span></a></li>
@@ -276,7 +276,7 @@
             </ul>
         </nav>
         <nav class="md:col-span-4 lg:col-span-2" aria-label="Company" data-reveal style="--d: 160ms">
-            <p class="menu-heading mb-2">Company</p>
+            <p class="menu-heading mb-2 whitespace-nowrap after:hidden">Company</p>
             <ul>
                 @foreach ($footerPages->get('company', collect())->concat($footerPages->get('legal', [])) as $p)
                     <li><a href="{{ route('shop.page', $p->slug) }}" class="foot-link"><span>{{ $p->title }}</span></a></li>
@@ -285,7 +285,7 @@
         </nav>
         {{-- Get in touch: contact details from Admin › Settings (each shown only when filled in) + social links --}}
         <div class="col-span-2 md:col-span-4 lg:col-span-3" data-reveal style="--d: 240ms">
-            <p class="menu-heading mb-2">Get in touch</p>
+            <p class="menu-heading mb-2 whitespace-nowrap after:hidden">Get in touch</p>
             <ul>
                 @if (filled($settings['contact_email'] ?? null))
                     <li><a href="mailto:{{ $settings['contact_email'] }}" class="foot-link"><span class="truncate">{{ $settings['contact_email'] }}</span></a></li>
