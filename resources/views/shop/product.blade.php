@@ -272,7 +272,7 @@
             </div>
             <div class="absolute top-0 inset-x-0 flex justify-between items-center gutter h-16 label">
                 <span x-text="(index + 1) + ' / ' + images.length"></span>
-                <button type="button" class="link-draw" @click.stop="close()">Close</button>
+                <button type="button" class="w-10 h-10 grid place-items-center rounded-full border border-current transition-colors duration-300 hover:bg-red-600 hover:border-red-600 hover:text-white focus-visible:bg-red-600 focus-visible:border-red-600 focus-visible:text-white" @click.stop="close()" aria-label="Close"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
             </div>
             <template x-if="images.length > 1">
                 <div>
