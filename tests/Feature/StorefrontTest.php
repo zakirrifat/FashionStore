@@ -101,6 +101,25 @@ class StorefrontTest extends TestCase
         $this->get('/collections/new-arrivals')->assertOk()->assertSee('Leather Jacket');
     }
 
+    public function test_new_and_featured_rows_link_to_full_lists(): void
+    {
+        $this->product(['is_featured' => true]);
+        $this->product(['name' => 'Linen Shirt', 'slug' => 'linen-shirt', 'style_code' => 'S00001']);
+
+        \App\Models\Setting::saveMany(['home_sections' => [
+            ['type' => 'products', 'data' => ['title' => 'Just in', 'source' => 'latest', 'limit' => 4, 'link_text' => 'Show all', 'link' => null]],
+            ['type' => 'products', 'data' => ['title' => 'Picked for you', 'source' => 'featured', 'limit' => 4, 'link_text' => null, 'link' => null]],
+        ]]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Show all')
+            ->assertSee(route('shop.new'), false)
+            ->assertSee(route('shop.featured'), false);
+
+        $this->get('/new-arrivals')->assertOk()->assertSee('Leather Jacket')->assertSee('Linen Shirt');
+        $this->get('/featured')->assertOk()->assertSee('Leather Jacket')->assertDontSee('Linen Shirt');
+    }
+
     public function test_inactive_category_is_not_found(): void
     {
         $this->man->update(['is_active' => false]);

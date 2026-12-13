@@ -12,6 +12,8 @@ Route::name('shop.')->group(function () {
     Route::controller(ShopController::class)->group(function () {
         Route::get('/', 'home')->name('home');
         Route::get('/search', 'search')->name('search');
+        Route::get('/new-arrivals', 'newArrivals')->name('new');
+        Route::get('/featured', 'featured')->name('featured');
         Route::get('/search/suggest', 'suggest')->name('search.suggest')->middleware('throttle:120,1');
         Route::get('/c/{category:slug}', 'category')->name('category');
         Route::get('/collections/{collection:slug}', 'collection')->name('collection');

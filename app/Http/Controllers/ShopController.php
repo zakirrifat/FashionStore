@@ -60,6 +60,7 @@ class ShopController extends Controller
             switch ($d['source'] ?? 'latest') {
                 case 'featured':
                     $query->where('is_featured', true)->latest('updated_at');
+                    $autoLink = route('shop.featured');
                     break;
                 case 'sale':
                     return null; // prices are hidden in the shop, so "on sale" rows are not shown
@@ -82,6 +83,7 @@ class ShopController extends Controller
                     break;
                 default:
                     $query->latest();
+                    $autoLink = route('shop.new');
             }
 
             $section['data']['products'] = $query->take((int) ($d['limit'] ?? 4))->get();
@@ -127,6 +129,33 @@ class ShopController extends Controller
             'current' => null,
             'breadcrumbs' => [],
             'banner' => $collection->image,
+        ]);
+    }
+
+    /** Every product, newest first: the "Show all" page for "Newest products" rows on the home page. */
+    public function newArrivals(Request $request): View
+    {
+        return $this->listing($request, Product::visible(), [
+            'title' => 'New arrivals',
+            'heading' => 'New arrivals',
+            'description' => null,
+            'chips' => collect(),
+            'current' => null,
+            'breadcrumbs' => [],
+            'defaultSort' => 'newest',
+        ]);
+    }
+
+    /** Featured products: the "Show all" page for "Featured products" rows on the home page. */
+    public function featured(Request $request): View
+    {
+        return $this->listing($request, Product::visible()->where('is_featured', true), [
+            'title' => 'Featured',
+            'heading' => 'Featured',
+            'description' => null,
+            'chips' => collect(),
+            'current' => null,
+            'breadcrumbs' => [],
         ]);
     }
 
@@ -272,7 +301,7 @@ class ShopController extends Controller
 
         $selectedSizes = array_filter((array) $request->query('size', []));
         $selectedColours = array_filter((array) $request->query('colour', []));
-        $sort = in_array($request->query('sort'), ['featured', 'newest'], true) ? $request->query('sort') : 'featured';
+        $sort = in_array($request->query('sort'), ['featured', 'newest'], true) ? $request->query('sort') : ($data['defaultSort'] ?? 'featured');
 
         $query
             ->when($selectedSizes, fn ($q) => $q->whereHas('colours.variants', fn ($v) => $v->whereIn('size', $selectedSizes)->where('stock', '>', 0)))

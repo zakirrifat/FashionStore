@@ -20,6 +20,8 @@ class SitemapController extends Controller
 
         $urls = collect([
             ['loc' => route('shop.home'), 'lastmod' => $latestProduct, 'priority' => '1.0'],
+            ['loc' => route('shop.new'), 'lastmod' => $latestProduct, 'priority' => '0.8'],
+            ['loc' => route('shop.featured'), 'priority' => '0.7'],
             ['loc' => route('shop.contact'), 'priority' => '0.6'],
             ['loc' => route('shop.faq'), 'priority' => '0.5'],
         ]);
