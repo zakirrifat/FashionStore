@@ -259,25 +259,21 @@
             <button type="button" class="btn-black w-auto px-6" @click="ask(@js($enquiry))">Ask for price</button>
         </div>
 
-    {{-- ───── Full-screen zoom ───── --}}
+    {{-- ───── Full-screen picture viewer: tap anywhere to go back, swipe or arrows to change picture ───── --}}
     <template x-teleport="body">
-        <div x-show="open" x-cloak class="fixed inset-0 z-[95] bg-paper" role="dialog" aria-modal="true" aria-label="Image viewer"
+        <div x-show="open" x-cloak class="fixed inset-0 z-[95] bg-paper" role="dialog" aria-modal="true" aria-label="Image viewer — tap to close"
              @keydown.escape.window="close()" @keydown.arrow-right.window="open && next(1)" @keydown.arrow-left.window="open && next(-1)"
              x-transition:enter="transition duration-500 ease-[var(--ease-out-quint)]" x-transition:enter-start="opacity-0 scale-[1.02]"
              x-transition:leave="transition duration-300" x-transition:leave-end="opacity-0">
-            <div class="absolute inset-0 overflow-auto touch-pinch-zoom flex items-center justify-center" data-lenis-prevent
-                 @mousemove="pan($event)" @click="zoom = !zoom"
+            <div class="absolute inset-x-0 top-0 bottom-12 flex items-center justify-center cursor-pointer" data-lenis-prevent
+                 @click="tap()"
                  @touchstart.passive="swipeStart($event)" @touchend="swipeEnd($event)">
                 <template x-for="(img, i) in images" :key="i">
-                    <img x-show="index === i" :src="img.src" :alt="img.alt"
-                         class="max-h-full max-w-full object-contain transition-transform duration-500 ease-[var(--ease-out-quint)] select-none"
-                         :class="zoom ? 'scale-[2.2] cursor-zoom-out' : 'cursor-zoom-in'">
+                    <img x-show="index === i" :src="img.src" :alt="img.alt" class="max-h-full max-w-full object-contain select-none" draggable="false">
                 </template>
             </div>
-            <div class="absolute top-0 inset-x-0 flex justify-between items-center gutter h-16 label">
-                <span x-text="(index + 1) + ' / ' + images.length"></span>
-                <button type="button" class="w-10 h-10 grid place-items-center rounded-full border border-current transition-colors duration-300 hover:bg-red-600 hover:border-red-600 hover:text-white focus-visible:bg-red-600 focus-visible:border-red-600 focus-visible:text-white" @click.stop="close()" aria-label="Close"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-            </div>
+            <p class="absolute bottom-0 inset-x-0 h-12 flex items-center justify-center label pointer-events-none"
+               x-show="images.length > 1" x-text="(index + 1) + ' / ' + images.length"></p>
             <template x-if="images.length > 1">
                 <div>
                     <button type="button" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 hidden md:grid place-items-center bg-paper/80 hover:bg-paper" @click.stop="next(-1)" aria-label="Previous">←</button>

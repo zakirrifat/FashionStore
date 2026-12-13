@@ -660,15 +660,14 @@ Alpine.data('productBuy', (cfg) => ({
     },
 }));
 
-/** Zoomable full-screen gallery. */
+/** Full-screen gallery: tap to close, swipe (phones) or arrows to change picture. */
 Alpine.data('lightbox', (images) => ({
     open: false,
     index: 0,
-    zoom: false,
     images,
+    swiped: false,
     show(i) {
         this.index = i;
-        this.zoom = false;
         this.open = true;
         document.documentElement.style.overflow = 'hidden';
     },
@@ -676,29 +675,31 @@ Alpine.data('lightbox', (images) => ({
         this.open = false;
         document.documentElement.style.overflow = '';
     },
+    /** A tap goes back to the product page; the tap that ends a swipe does not. */
+    tap() {
+        if (this.swiped) {
+            this.swiped = false;
+            return;
+        }
+        this.close();
+    },
     next(step) {
-        this.zoom = false;
         this.index = (this.index + step + this.images.length) % this.images.length;
     },
-    // Phones: swipe left/right to change picture (not while zoomed or pinching).
+    // Phones: swipe left/right to change picture (not when pinching with two fingers).
     touchStart: null,
     swipeStart(e) {
+        this.swiped = false;
         this.touchStart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     },
     swipeEnd(e) {
         const start = this.touchStart;
         this.touchStart = null;
-        if (!start || this.zoom || this.images.length < 2) return;
+        if (!start) return;
         const dx = e.changedTouches[0].clientX - start.x;
         const dy = e.changedTouches[0].clientY - start.y;
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) this.next(dx < 0 ? 1 : -1);
-    },
-    pan(e) {
-        if (!this.zoom) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * 100;
-        const y = ((e.clientY - r.top) / r.height) * 100;
-        e.currentTarget.querySelector('img').style.transformOrigin = `${x}% ${y}%`;
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) this.swiped = true; // a drag, not a tap
+        if (this.images.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) this.next(dx < 0 ? 1 : -1);
     },
 }));
 
