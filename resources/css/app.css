@@ -115,12 +115,11 @@
     .rail.edge { scroll-padding-inline: var(--edge); }
 
     /* ─────────── Category menu rows (mega menu + phone menu) ─────────── */
-    .menu-heading { @apply text-[11px] uppercase tracking-[0.18em] text-mute flex items-center gap-4 mb-3; }
-    .menu-heading::after { content: ''; @apply w-10 h-px bg-line-strong; }
+    .menu-heading { @apply text-[11px] uppercase tracking-[0.18em] text-mute mb-3; }
     .menu-row { @apply flex items-center gap-4 h-12 px-3 border-b border-line text-[14px] text-ink; transition: background-color 300ms var(--ease-out-quint); }
     .menu-row svg { @apply text-ink-2; }
     .menu-row:hover, .menu-row:focus-visible { @apply bg-paper-2; }
-    .menu-chev { @apply ml-auto text-mute text-[13px]; transition: transform 400ms var(--ease-out-quint), color 300ms; }
+    .menu-chev { @apply ml-auto text-ink-2 text-[16px] font-semibold; transition: transform 400ms var(--ease-out-quint), color 300ms; }
     .menu-row:hover .menu-chev, .menu-row:focus-visible .menu-chev { @apply text-ink translate-x-1; }
     .menu-row-all { @apply bg-paper-2 font-medium border-b-0 mb-1; }
     .menu-row-all:hover, .menu-row-all:focus-visible { background: color-mix(in srgb, var(--color-line) 70%, var(--color-paper-2)); }
