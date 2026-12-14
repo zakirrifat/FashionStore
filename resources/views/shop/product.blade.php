@@ -136,11 +136,6 @@
                 @if ($product->tagline)
                     <p class="text-mute mt-3" data-reveal style="--d: 200ms">{{ $product->tagline }}</p>
                 @endif
-                {{-- Where a price would sit: says clearly that this is a catalogue, not a missing price --}}
-                <p class="eyebrow text-[10px] text-mute mt-4 flex items-center gap-3" data-reveal style="--d: 220ms">
-                    <span class="w-6 h-px bg-line-strong"></span>Price on request
-                </p>
-
                 {{-- Length --}}
                 @if ($lengths->count() > 1)
                     <div class="mt-7" data-reveal style="--d: 300ms">
