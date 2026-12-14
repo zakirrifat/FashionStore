@@ -346,7 +346,6 @@
             {{-- ───── What we offer (checklist) ───── --}}
             @case('offer')
                 <section class="bg-paper-2 text-ink py-12 md:py-16 {{ $first ? '' : 'section-mt' }}">
-                    @include('shop.partials.hanger-mark')
                     <h2 class="section-title text-center gutter" data-reveal>{{ $d['heading'] ?? '' }}</h2>
                     {{-- Same spacing as before; the padding only gives the hover background room --}}
                     <ul class="edge mt-8 md:mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 md:gap-y-1" data-stagger="40">
