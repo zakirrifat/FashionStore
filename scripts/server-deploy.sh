@@ -41,5 +41,8 @@ step "Permissions + reload PHP (opcache does not watch files)"
 chown -R www-data:www-data storage bootstrap/cache
 systemctl reload php8.4-fpm
 
+step "Monitor service picks up the new code (no-op if it is not installed)"
+systemctl try-restart fashionstore-monitor.service || true
+
 echo
 echo "Deployed $(git log --oneline -1)"

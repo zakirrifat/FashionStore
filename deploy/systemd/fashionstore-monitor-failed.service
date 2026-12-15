@@ -1,0 +1,10 @@
+# Runs only when fashionstore-monitor.service has failed for good (restart limit reached).
+# Sends one Telegram message with curl, without PHP or Laravel, so it works even when the app is broken.
+[Unit]
+Description=Telegram notice: FashionStore monitor stopped
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+ExecStart=/bin/bash /var/www/fashionstore/scripts/monitor/notify-failure.sh

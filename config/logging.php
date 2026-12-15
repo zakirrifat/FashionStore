@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Every Telegram alert sent, held back or failed (no message bodies, never the bot token).
+        'telegram' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/telegram.log'),
+            'level' => 'info',
+            'days' => 30,
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

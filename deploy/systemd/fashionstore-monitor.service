@@ -1,0 +1,32 @@
+# Server monitor + Telegram alert spool for FashionStore.
+# Install: see docs/MONITORING.md  (sudo bash scripts/monitor/install.sh)
+[Unit]
+Description=FashionStore server monitor and Telegram alerts
+Wants=network-online.target
+After=network-online.target mysql.service php8.4-fpm.service nginx.service
+# If it keeps crashing, systemd gives up and runs the fallback notifier (plain curl).
+StartLimitIntervalSec=600
+StartLimitBurst=5
+OnFailure=fashionstore-monitor-failed.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/fashionstore
+ExecStart=/usr/bin/php artisan monitor:run
+Restart=always
+RestartSec=15
+
+# Keep it light and contained.
+Nice=10
+CPUQuota=20%
+MemoryMax=192M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/var/www/fashionstore/storage
+
+[Install]
+WantedBy=multi-user.target
