@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     @php
-        $pageTitle = trim($__env->yieldContent('title'));
+        // Inline @section('title', …) values arrive already escaped; decode so {{ }} below escapes them exactly once.
+        $pageTitle = trim(html_entity_decode($__env->yieldContent('title'), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $homeTitle = request()->routeIs('shop.home') ? trim((string) ($settings['seo_home_title'] ?? '')) : '';
         $fullTitle = $homeTitle ?: ($pageTitle ? $pageTitle.' – ' : '').config('app.name');
         // yieldContent() returns already-escaped text (inline sections and the default go through e()), so it is printed raw below.

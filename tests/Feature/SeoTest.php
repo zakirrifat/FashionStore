@@ -204,6 +204,21 @@ class SeoTest extends TestCase
         $this->get('/contact')->assertOk()->assertSee('<meta property="og:type" content="website">', false);
     }
 
+    public function test_page_titles_with_ampersands_are_escaped_once(): void
+    {
+        $this->product('shirts', ['name' => 'Shirts & Tops']);
+        Category::create(['name' => 'Tees & Polos', 'slug' => 'tees']);
+        Page::create(['title' => 'Terms & "Conditions"', 'slug' => 'terms', 'body' => 'x', 'is_active' => true]);
+
+        $this->get('/p/shirts')->assertOk()
+            ->assertSee('<title>Shirts &amp; Tops – Black – '.config('app.name').'</title>', false)
+            ->assertSee('<meta property="og:title" content="Shirts &amp; Tops – Black">', false)
+            ->assertDontSee('&amp;amp;', false);
+
+        $this->get('/c/tees')->assertOk()->assertSee('<title>Tees &amp; Polos – '.config('app.name').'</title>', false);
+        $this->get('/pages/terms')->assertOk()->assertSee('<title>Terms &amp; &quot;Conditions&quot; – '.config('app.name').'</title>', false);
+    }
+
     public function test_product_and_category_pages_have_breadcrumbs(): void
     {
         $women = Category::create(['name' => 'Women', 'slug' => 'women']);
