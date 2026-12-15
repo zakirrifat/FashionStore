@@ -7,9 +7,11 @@
         $pageTitle = trim($__env->yieldContent('title'));
         $homeTitle = request()->routeIs('shop.home') ? trim((string) ($settings['seo_home_title'] ?? '')) : '';
         $fullTitle = $homeTitle ?: ($pageTitle ? $pageTitle.' – ' : '').config('app.name');
+        // yieldContent() returns already-escaped text (inline sections and the default go through e()), so it is printed raw below.
+        $metaDescription = trim($__env->yieldContent('description', $settings['seo_description'] ?? ''));
     @endphp
     <title>{{ $fullTitle }}</title>
-    <meta name="description" content="@yield('description', $settings['seo_description'] ?? '')">
+    <meta name="description" content="{!! $metaDescription !!}">
     <link rel="canonical" href="{{ url()->current() }}">
     {{-- Search results, sign-in and personal pages stay out of search engines (checkout and order pages add their own) --}}
     @if (request()->routeIs('shop.search', 'wishlist', 'login', 'register', 'password.*', 'account.*', 'bag'))
@@ -31,6 +33,11 @@
     @endif
     <meta property="og:site_name" content="{{ ($settings['seo_brand_name'] ?? null) ?: config('app.name') }}">
     <meta property="og:title" content="{{ $homeTitle ?: ($pageTitle ?: config('app.name')) }}">
+    @if ($metaDescription !== '')<meta property="og:description" content="{!! $metaDescription !!}">@endif
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="alternate" type="text/plain" href="{{ route('llms') }}" title="Site summary for AI assistants">
     @if (request()->routeIs('shop.home'))
         {{-- Company and website details for Google (name, other spellings, logo, contacts, social profiles) --}}
         <script type="application/ld+json">{!! \App\Support\SeoSchema::toJson(\App\Support\SeoSchema::home($settings)) !!}</script>

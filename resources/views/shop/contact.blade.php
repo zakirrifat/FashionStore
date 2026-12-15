@@ -1,6 +1,7 @@
 @extends('shop.layout')
 
 @section('title', 'Contact us')
+@section('description', 'Contact '.(($settings['seo_brand_name'] ?? null) ?: config('app.name')).' for wholesale prices, sourcing enquiries and bulk orders.')
 
 @section('content')
     <div class="gutter max-w-6xl mx-auto pt-12 md:pt-16 grid md:grid-cols-[5fr_7fr] gap-6 md:gap-8">

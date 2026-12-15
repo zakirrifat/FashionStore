@@ -9,6 +9,12 @@
     @section('header-overlay', '1')
 @endif
 
+@if (count($breadcrumbs))
+    @push('head')
+        <script type="application/ld+json">{!! \App\Support\SeoSchema::toJson(\App\Support\SeoSchema::breadcrumbs($breadcrumbs)) !!}</script>
+    @endpush
+@endif
+
 @section('content')
     @if ($banner)
         <section class="relative h-[70svh] min-h-[420px] overflow-hidden bg-night">

@@ -51,6 +51,61 @@ class SeoSchema
         return ['@context' => 'https://schema.org', '@graph' => [$organization, $website]];
     }
 
+    /**
+     * Breadcrumb trail (Home › Category › … › this page) so search engines and AI answers
+     * understand where a page sits in the catalogue.
+     *
+     * @param  array<int, array{name: string, url: string}>  $crumbs
+     * @return array<string, mixed>
+     */
+    public static function breadcrumbs(array $crumbs): array
+    {
+        $trail = array_merge([['name' => 'Home', 'url' => route('shop.home')]], array_values($crumbs));
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => collect($trail)->values()->map(fn ($c, $i) => [
+                '@type' => 'ListItem',
+                'position' => $i + 1,
+                'name' => $c['name'],
+                'item' => $c['url'],
+            ])->all(),
+        ];
+    }
+
+    /**
+     * Questions and answers from the FAQ page as plain text, the form AI assistants quote from.
+     *
+     * @param  iterable<\App\Models\Faq>  $faqs
+     * @return array<string, mixed>|null  null when there are no questions
+     */
+    public static function faq(iterable $faqs): ?array
+    {
+        $items = collect($faqs)->map(fn ($faq) => [
+            '@type' => 'Question',
+            'name' => trim((string) $faq->question),
+            'acceptedAnswer' => [
+                '@type' => 'Answer',
+                'text' => self::plainText($faq->answerHtml()),
+            ],
+        ])->filter(fn ($q) => $q['name'] !== '' && $q['acceptedAnswer']['text'] !== '')->values();
+
+        return $items->isEmpty() ? null : [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $items->all(),
+        ];
+    }
+
+    /** HTML to one tidy line of text. */
+    public static function plainText(?string $html): string
+    {
+        $text = html_entity_decode(strip_tags(preg_replace('#<(br|/p|/li|/h\d)\b[^>]*>#i', ' ', (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/\s+/u', ' ', $text));
+    }
+
     /** Safe to print inside <script type="application/ld+json">: text like "</script>" can't end the block. */
     public static function toJson(array $data): string
     {

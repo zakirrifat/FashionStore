@@ -1,6 +1,14 @@
 @extends('shop.layout')
 
 @section('title', 'FAQs')
+@section('description', 'Answers to common questions about orders, delivery, payments and products from '.(($settings['seo_brand_name'] ?? null) ?: config('app.name')).'.')
+
+@if ($faqSchema = \App\Support\SeoSchema::faq($faqs->flatten(1)))
+    @push('head')
+        {{-- Questions and answers as structured data, the form search engines and AI assistants quote from --}}
+        <script type="application/ld+json">{!! \App\Support\SeoSchema::toJson($faqSchema) !!}</script>
+    @endpush
+@endif
 
 @section('content')
     <div class="gutter max-w-4xl mx-auto pt-12 md:pt-16">

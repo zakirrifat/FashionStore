@@ -177,6 +177,94 @@ class SeoTest extends TestCase
         $this->assertSame(125050, \App\Services\ProductCsv::cents('$1,250.50'));
     }
 
+    /** Every JSON-LD block on a page, decoded. */
+    private function jsonLdBlocks(string $html): array
+    {
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+
+        return array_map(fn ($j) => json_decode($j, true, flags: JSON_THROW_ON_ERROR), $m[1]);
+    }
+
+    private function block(string $html, string $type): ?array
+    {
+        return collect($this->jsonLdBlocks($html))->firstWhere('@type', $type);
+    }
+
+    public function test_pages_carry_share_tags(): void
+    {
+        $this->product('knit-sweater', ['description' => 'Soft & warm.']);
+
+        $this->get('/p/knit-sweater')->assertOk()
+            ->assertSee('<meta property="og:description" content="Soft &amp; warm.">', false)
+            ->assertSee('<meta name="description" content="Soft &amp; warm.">', false) // escaped once, not twice
+            ->assertSee('<meta property="og:url" content="'.url('/p/knit-sweater').'">', false)
+            ->assertSee('<meta property="og:type" content="product">', false)
+            ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
+
+        $this->get('/contact')->assertOk()->assertSee('<meta property="og:type" content="website">', false);
+    }
+
+    public function test_product_and_category_pages_have_breadcrumbs(): void
+    {
+        $women = Category::create(['name' => 'Women', 'slug' => 'women']);
+        $knit = Category::create(['name' => 'Knitwear', 'slug' => 'knitwear', 'parent_id' => $women->id]);
+        $this->product('knit-sweater')->categories()->attach($knit);
+
+        $html = $this->get('/p/knit-sweater')->assertOk()->getContent();
+        $crumbs = $this->block($html, 'BreadcrumbList')['itemListElement'];
+        $this->assertSame(['Home', 'Women', 'Knitwear', 'Knit-sweater'], array_column($crumbs, 'name'));
+        $this->assertSame([1, 2, 3, 4], array_column($crumbs, 'position'));
+        $this->assertSame('Women > Knitwear', $this->block($html, 'Product')['category']);
+
+        $crumbs = $this->block($this->get('/c/knitwear')->assertOk()->getContent(), 'BreadcrumbList')['itemListElement'];
+        $this->assertSame(['Home', 'Women', 'Knitwear'], array_column($crumbs, 'name'));
+    }
+
+    public function test_faq_page_has_question_and_answer_data(): void
+    {
+        \App\Models\Faq::create(['topic' => 'Orders', 'question' => 'What is your minimum order?', 'answer' => '<p>500 pieces per style &amp; colour.</p>', 'is_active' => true]);
+        \App\Models\Faq::create(['topic' => 'Orders', 'question' => 'Hidden?', 'answer' => '<p>No.</p>', 'is_active' => false]);
+
+        $faq = $this->block($this->get('/faq')->assertOk()->getContent(), 'FAQPage');
+
+        $this->assertCount(1, $faq['mainEntity']);
+        $this->assertSame('What is your minimum order?', $faq['mainEntity'][0]['name']);
+        $this->assertSame('500 pieces per style & colour.', $faq['mainEntity'][0]['acceptedAnswer']['text']);
+    }
+
+    public function test_empty_faq_page_has_no_question_data(): void
+    {
+        $this->assertNull($this->block($this->get('/faq')->assertOk()->getContent(), 'FAQPage'));
+    }
+
+    public function test_llms_txt_summarises_the_company_for_ai_assistants(): void
+    {
+        \App\Models\Setting::saveMany(['contact_email' => 'info@omrtexfashions.com', 'contact_whatsapp' => '+880 1700 000000']);
+        Category::create(['name' => 'Knitwear', 'slug' => 'knitwear', 'description' => 'Sweaters and cardigans.']);
+        Category::create(['name' => 'Hidden', 'slug' => 'hidden-cat', 'is_active' => false]);
+        Collection::create(['name' => 'Stock Lots', 'slug' => 'stock-lots', 'is_active' => true]);
+        Page::create(['title' => 'About us', 'slug' => Page::ABOUT_SLUG, 'body' => '<p>We source apparel in Bangladesh.</p>', 'is_active' => true]);
+
+        $res = $this->get('/llms.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+        $txt = $res->getContent();
+
+        $this->assertStringStartsWith("# OMR TEX Fashions\n\n> Bangladesh-based apparel sourcing partner", $txt);
+        foreach ([
+            'We source apparel in Bangladesh.',
+            '- Email: info@omrtexfashions.com',
+            '- WhatsApp: +880 1700 000000',
+            '- [Knitwear]('.url('/c/knitwear').'): Sweaters and cardigans.',
+            '- [Stock Lots]('.url('/collections/stock-lots').')',
+            '- [FAQs]('.url('/faq').')',
+            '- [Sitemap]('.url('/sitemap.xml').')',
+        ] as $seen) {
+            $this->assertStringContainsString($seen, $txt);
+        }
+        $this->assertStringNotContainsString('hidden-cat', $txt);
+
+        $this->get('/')->assertSee('<link rel="alternate" type="text/plain" href="'.url('/llms.txt').'"', false);
+    }
+
     public function test_robots_txt_points_to_sitemap(): void
     {
         $robots = file_get_contents(public_path('robots.txt'));

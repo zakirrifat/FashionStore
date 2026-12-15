@@ -22,6 +22,8 @@
 @section('title', $product->seo_title ?: $product->name.' – '.$colour->name)
 @section('description', \Illuminate\Support\Str::limit($product->seo_description ?: strip_tags((string) $product->description) ?: $product->name, 155))
 
+@section('og_type', 'product')
+
 @push('head')
     @if ($images->first())
         <meta property="og:image" content="{{ $images->first()->url(1200) }}">
@@ -36,7 +38,10 @@
         'color' => $colour->name,
         'brand' => ['@type' => 'Brand', 'name' => ($settings['seo_brand_name'] ?? null) ?: config('app.name')],
         'url' => $product->url($colour),
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>{{-- HEX_* flags: text like "</script>" can't end the block early --}}
+    ] + ($breadcrumbs ? ['category' => collect($breadcrumbs)->pluck('name')->implode(' > ')] : []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>{{-- HEX_* flags: text like "</script>" can't end the block early --}}
+    <script type="application/ld+json">{!! \App\Support\SeoSchema::toJson(\App\Support\SeoSchema::breadcrumbs(
+        array_merge($breadcrumbs, [['name' => $product->name, 'url' => $product->url()]])
+    )) !!}</script>
 @endpush
 
 @section('content')

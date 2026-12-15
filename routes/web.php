@@ -30,6 +30,7 @@ Route::name('shop.')->group(function () {
 
 /* ───────── Sitemap for search engines ───────── */
 Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
+Route::get('/llms.txt', \App\Http\Controllers\LlmsTxtController::class)->name('llms'); // plain-text summary for AI assistants
 
 /* ───────── Resized images (created on first request) ───────── */
 Route::get('/img/{width}/{path}', [\App\Http\Controllers\ImageController::class, 'show'])
