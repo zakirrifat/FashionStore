@@ -322,7 +322,7 @@
         @endif
     </div>
     <div class="gutter py-5 border-t border-line flex flex-wrap justify-between items-center gap-4 eyebrow text-[10px] text-mute relative bg-paper-2">
-        <span>© {{ date('Y') }} {{ config('app.name') }}</span>
+        <span>© {{ date('Y') }} {{ config('app.name') }}@if ($domain = \App\Support\SeoSchema::domainNames()[0] ?? null)<span class="normal-case"> · {{ $domain }}</span>@endif</span>
         <button type="button" class="link-draw text-ink inline-flex items-center gap-1.5"
                 onclick="window.lenis ? window.lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })">
             Back to top <span aria-hidden="true">↑</span>

@@ -122,10 +122,27 @@ class SeoSchema
     private static function alternateNames(array $settings, string $name): array
     {
         return collect(preg_split('/[,\n]/', (string) ($settings['seo_alternate_names'] ?? '')))
+            ->merge(self::domainNames())
             ->map(fn ($n) => trim($n))
             ->filter(fn ($n) => $n !== '' && strcasecmp($n, $name) !== 0)
             ->unique(fn ($n) => mb_strtolower($n))
             ->values()->all();
+    }
+
+    /**
+     * The web address as people type it into Google: "omrtexfashions.com" and the run-together
+     * "omrtexfashions". Added automatically so one-word searches for the domain find the site.
+     *
+     * @return array<int, string>
+     */
+    public static function domainNames(): array
+    {
+        $host = preg_replace('/^www\./i', '', (string) parse_url((string) config('app.url'), PHP_URL_HOST));
+        if ($host === '' || $host === 'localhost' || ! str_contains($host, '.') || filter_var($host, FILTER_VALIDATE_IP)) {
+            return [];
+        }
+
+        return [$host, strstr($host, '.', true)];
     }
 
     private static function address(array $settings): array

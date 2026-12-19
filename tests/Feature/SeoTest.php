@@ -117,6 +117,7 @@ class SeoTest extends TestCase
 
     public function test_home_page_describes_the_company_for_search_engines(): void
     {
+        config(['app.url' => 'http://localhost']); // no domain, so only the typed names
         \App\Models\Setting::saveMany([
             'contact_email' => 'info@omrtexfashions.com',
             'contact_whatsapp' => '+880 1700 000000',
@@ -140,6 +141,19 @@ class SeoTest extends TestCase
         $this->assertSame('WebSite', $site['@type']);
         $this->assertSame('OMR TEX Fashions', $site['name']);
         $this->assertSame($org['@id'], $site['publisher']['@id']);
+    }
+
+    public function test_the_web_address_is_an_alternate_name_and_shown_in_the_footer(): void
+    {
+        config(['app.url' => 'https://www.omrtexfashions.com']);
+        \App\Models\Setting::saveMany(['seo_alternate_names' => 'OMR TEX, omrtexfashions']);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        [$org, $site] = $this->jsonLd($html)['@graph'];
+
+        $this->assertSame(['OMR TEX', 'omrtexfashions', 'omrtexfashions.com'], $org['alternateName']); // no duplicate of the typed one
+        $this->assertSame($org['alternateName'], $site['alternateName']);
+        $this->assertStringContainsString('· omrtexfashions.com', $html);
     }
 
     public function test_company_data_is_only_on_the_home_page_and_cannot_break_out(): void
