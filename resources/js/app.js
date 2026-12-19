@@ -355,7 +355,7 @@ Alpine.data('heroSlider', (cfg) => ({
     },
     /** Make sure a slide's image is decoded and its video is buffering before it appears. */
     prepare(i) {
-        const next = this.$el.querySelector(`[data-slide="${i}"]`);
+        const next = this.$root.querySelector(`[data-slide="${i}"]`);
         if (!next) return;
         const img = next.querySelector('img');
         if (img) {
@@ -410,7 +410,7 @@ Alpine.data('heroSlider', (cfg) => ({
     },
     /** Only the visible slide's video plays. */
     syncMedia() {
-        this.$el.querySelectorAll('[data-slide]').forEach((slide) => {
+        this.$root.querySelectorAll('[data-slide]').forEach((slide) => {
             const video = slide.querySelector('video');
             if (!video) return;
             if (Number(slide.dataset.slide) === this.index) {
@@ -423,7 +423,7 @@ Alpine.data('heroSlider', (cfg) => ({
     },
     /** Re-run the headline / button entrance on the slide that just appeared. */
     replayText() {
-        const slide = this.$el.querySelector(`[data-slide="${this.index}"] [data-slide-text]`);
+        const slide = this.$root.querySelector(`[data-slide="${this.index}"] [data-slide-text]`);
         if (!slide || this.reduced) return;
         const items = slide.querySelectorAll('[data-reveal], [data-split]');
         items.forEach((el) => el.classList.remove('is-in'));
