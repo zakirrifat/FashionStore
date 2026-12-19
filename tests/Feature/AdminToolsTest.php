@@ -252,7 +252,9 @@ class AdminToolsTest extends TestCase
         $this->post('/login', ['email' => 'staff@example.com', 'password' => 'wrong']);
         $this->post('/login', ['email' => 'c@example.com', 'password' => 'secret12345']);
         $this->post('/logout');
-        $this->post('/login', ['email' => 'staff@example.com', 'password' => 'secret12345']);
+        // Staff sign in on the admin page (the shop page sends them there), which uses Auth::attempt.
+        $this->post('/login', ['email' => 'staff@example.com', 'password' => 'secret12345'])->assertRedirect('/admin/login');
+        \Illuminate\Support\Facades\Auth::attempt(['email' => 'staff@example.com', 'password' => 'secret12345']);
 
         $this->assertSame(['Failed sign-in attempt', 'Signed in'], Activity::inLog('auth')->orderBy('id')->pluck('description')->all());
         $this->assertTrue(Activity::inLog('auth')->where('description', 'Signed in')->sole()->causer->is($staff));

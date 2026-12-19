@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\ShoppingCart;
 use App\Support\Wishlist;
+use Filament\Notifications\Notification;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +39,29 @@ class AuthController extends Controller
             throw ValidationException::withMessages([
                 'email' => 'Too many sign-in attempts. Try again in '.RateLimiter::availableIn($throttleKey).' seconds.',
             ]);
+        }
+
+        // Team accounts sign in on the admin page, which asks for the authenticator code.
+        // Signing in here would skip that code, so a correct password is sent there instead.
+        // (One password check on every path, so timing doesn't show which emails are staff.)
+        $provider = Auth::getProvider();
+        $user = $provider->retrieveByCredentials($credentials);
+        if ($user instanceof User && $user->isStaff()) {
+            if ($provider->validateCredentials($user, $credentials)) {
+                RateLimiter::clear($throttleKey);
+                Notification::make()
+                    ->title('Team accounts sign in here')
+                    ->body('Please sign in on this page with your password and authenticator code.')
+                    ->info()
+                    ->send();
+
+                return redirect()->route('filament.admin.auth.login');
+            }
+
+            event(new Failed(Auth::getDefaultDriver(), $user, $credentials));
+            RateLimiter::hit($throttleKey, 60);
+
+            throw ValidationException::withMessages(['email' => 'The email or password is incorrect.']);
         }
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {

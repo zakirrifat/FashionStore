@@ -85,8 +85,31 @@ class AdminIdleTimeoutTest extends TestCase
     {
         $this->withSession([AdminIdleTimeout::LAST_ACTIVE => now()->subHours(3)->timestamp]);
 
-        $this->post('/login', ['email' => $this->admin->email, 'password' => 'password'])->assertRedirect();
+        Auth::login($this->admin); // as the admin sign-in page does after the password and code
         $this->get('/admin')->assertOk();
+    }
+
+    public function test_team_accounts_cannot_skip_the_authenticator_code_through_the_shop_sign_in(): void
+    {
+        config(['app.admin_require_2fa' => true]);
+        $staff = User::factory()->create(['role' => 'staff']);
+        foreach ([$this->admin, $staff] as $user) {
+            $user->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+
+            $this->post('/login', ['email' => $user->email, 'password' => 'password', 'remember' => '1'])
+                ->assertRedirect('/admin/login');
+            $this->assertGuest();
+            $this->get('/admin')->assertRedirect('/admin/login');
+        }
+
+        // A wrong password gets the usual message, the same as for a customer.
+        $this->post('/login', ['email' => $staff->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $customer = User::factory()->create(['role' => 'customer']);
+        $this->flushSession(); // forget the /admin page visited above, so sign-in goes to the account page
+        $this->post('/login', ['email' => $customer->email, 'password' => 'password'])->assertRedirect(route('account.overview'));
+        $this->assertAuthenticatedAs($customer);
     }
 
     public function test_background_polling_does_not_count_as_activity(): void
