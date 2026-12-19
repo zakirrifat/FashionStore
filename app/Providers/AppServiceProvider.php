@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Support\Facades\View;
@@ -27,6 +28,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Activity log: staff sign-ins and failed attempts on staff accounts.
         Event::listen(Login::class, function (Login $event) {
+            // Admin idle timeout: start a fresh clock, and note sign-ins restored from "Keep me signed in".
+            session()->forget(\App\Http\Middleware\AdminIdleTimeout::LAST_ACTIVE);
+            $guard = Auth::guard($event->guard);
+            session()->put(\App\Http\Middleware\AdminIdleTimeout::VIA_REMEMBER, method_exists($guard, 'viaRemember') && $guard->viaRemember());
+
             if ($event->user instanceof User && $event->user->isStaff()) {
                 activity('auth')->causedBy($event->user)->event('login')
                     ->withProperties(['ip' => request()->ip(), 'user_agent' => substr((string) request()->userAgent(), 0, 200)])

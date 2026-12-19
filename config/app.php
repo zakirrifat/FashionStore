@@ -73,6 +73,9 @@ return [
     // Force two-step sign-in (authenticator app) for all admin panel users. Keep true in production.
     'admin_require_2fa' => (bool) env('ADMIN_REQUIRE_2FA', true),
 
+    // Minutes an admin panel session may sit idle before staff are signed out (0 turns it off).
+    'admin_idle_timeout' => (int) env('ADMIN_IDLE_TIMEOUT', 30),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

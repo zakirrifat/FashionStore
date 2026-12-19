@@ -74,6 +74,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            // Sign out after config('app.admin_idle_timeout') idle minutes; persistent so it also runs on Livewire requests.
+            ->authMiddleware([\App\Http\Middleware\AdminIdleTimeout::class], isPersistent: true);
     }
 }
