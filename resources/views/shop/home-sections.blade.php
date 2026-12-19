@@ -121,9 +121,13 @@
                             </div>
                             <div class="hidden md:flex gap-2 absolute right-8 xl:right-10 top-1/2 -translate-y-1/2">
                                 <button type="button" @click="prev()" aria-label="Previous slide"
-                                        class="w-11 h-11 grid place-items-center border border-day/40 text-day hover:bg-day hover:text-night transition-colors duration-300">←</button>
+                                        class="w-12 h-12 grid place-items-center border-2 border-day/80 text-day hover:bg-day hover:border-day hover:text-night transition-colors duration-300">
+                                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                                </button>
                                 <button type="button" @click="next()" aria-label="Next slide"
-                                        class="w-11 h-11 grid place-items-center border border-day/40 text-day hover:bg-day hover:text-night transition-colors duration-300">→</button>
+                                        class="w-12 h-12 grid place-items-center border-2 border-day/80 text-day hover:bg-day hover:border-day hover:text-night transition-colors duration-300">
+                                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </button>
                             </div>
                         </div>
                     @endif
