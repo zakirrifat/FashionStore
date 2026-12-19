@@ -744,7 +744,8 @@ Alpine.data('listing', () => ({
                 grid.appendChild(el);
             });
             const nextMore = doc.querySelector('[data-more]');
-            const mine = this.$el.querySelector('[data-more]');
+            // $root, not $el: inside a @click handler $el is the button itself.
+            const mine = this.$root.querySelector('[data-more]');
             nextMore ? mine.replaceWith(nextMore) : mine?.remove();
             history.replaceState(null, '', url);
             initMotion(grid);
