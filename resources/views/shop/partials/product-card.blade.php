@@ -9,7 +9,8 @@
         ? $colour->variants->sortBy(fn ($v) => ShopController::sizeRank($v->size))->values()
         : collect();
     $soldOut = $variants->isNotEmpty() && $variants->sum('stock') === 0;
-    $isNew = $product->created_at && $product->created_at->gt(now()->subDays(30));
+    $newDays = (int) \App\Models\Setting::get('new_badge_days', 30);
+    $isNew = $newDays > 0 && $product->created_at && $product->created_at->gt(now()->subDays($newDays));
     $enquiry = [
         'id' => $product->id, 'name' => $product->name, 'image' => $first?->url(400),
         'colourId' => $colour?->id, 'colour' => $colour?->name,

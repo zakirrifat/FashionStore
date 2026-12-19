@@ -32,6 +32,7 @@ return [
         'brand_remove_bg' => true,    // logo upload: make white background transparent
         'country_label' => 'Bangladesh (USD)',
         'low_stock_threshold' => 3,
+        'new_badge_days' => 30,
 
         // Checkout
         'order_prefix' => 'OMR',

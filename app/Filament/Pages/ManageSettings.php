@@ -193,6 +193,9 @@ class ManageSettings extends Page
                         TextInput::make('country_label')->label('Country / currency label')->placeholder('Bangladesh (USD)'),
                         TextInput::make('low_stock_threshold')->label('Low-stock alert at (units per size)')
                             ->numeric()->integer()->minValue(0)->maxValue(100)->required(),
+                        TextInput::make('new_badge_days')->label('“New” tag lasts (days)')
+                            ->numeric()->integer()->minValue(0)->maxValue(365)->required()
+                            ->helperText('How long a product shows the “New” tag after it is added. 0 = never show it.'),
                     ]),
 
                 Section::make('Search engines (SEO)')
