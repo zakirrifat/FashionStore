@@ -230,7 +230,9 @@
                             @if (filled($d['link'] ?? null))
                                 <div class="rail-card">
                                     <a href="{{ $d['link'] }}" class="group img-frame aspect-[3/4] bg-paper-2 flex flex-col items-center justify-center gap-5 text-center px-6">
-                                        <span class="w-14 h-14 grid place-items-center border border-current rounded-full text-xl transition-[background-color,border-color,color,transform] duration-300 group-hover:bg-baby group-hover:border-baby group-hover:text-night group-hover:translate-x-1" aria-hidden="true">→</span>
+                                        <span class="w-14 h-14 grid place-items-center border-2 border-current rounded-full transition-[background-color,border-color,color,transform] duration-300 group-hover:bg-baby group-hover:border-baby group-hover:text-night group-hover:translate-x-1" aria-hidden="true">
+                                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                        </span>
                                         <span class="label">{{ ($d['link_text'] ?? null) ?: 'Show all' }}</span>
                                         <span class="text-sm text-mute">{{ $d['title'] }}</span>
                                     </a>
