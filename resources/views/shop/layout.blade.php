@@ -310,11 +310,15 @@
         </div>
     </div>
     {{-- Oversized wordmark --}}
-    <div class="gutter select-none" aria-hidden="true">
+    <div class="gutter select-none">
         @if (\App\Support\Brand::hasLogo())
-            <div class="pb-2 md:pb-3 flex justify-center" data-reveal><x-shop.logo class="h-[18vw] max-h-[150px] md:h-[10vw] mx-auto" /></div>
+            <div class="pb-2 md:pb-3 flex justify-center" data-reveal>
+                <a href="{{ route('shop.home') }}" aria-label="{{ config('app.name') }} — home" class="transition-opacity duration-300 hover:opacity-70"><x-shop.logo class="h-[18vw] max-h-[150px] md:h-[10vw] mx-auto" /></a>
+            </div>
         @else
-            <p class="font-serif leading-[0.8] tracking-[-0.04em] text-[9.4vw] whitespace-nowrap translate-y-[12%]" data-reveal>{{ config('app.name') }}</p>
+            <a href="{{ route('shop.home') }}" aria-label="{{ config('app.name') }} — home" class="block w-fit transition-opacity duration-300 hover:opacity-70">
+                <p class="font-serif leading-[0.8] tracking-[-0.04em] text-[9.4vw] whitespace-nowrap translate-y-[12%]" data-reveal>{{ config('app.name') }}</p>
+            </a>
         @endif
     </div>
     <div class="gutter py-5 border-t border-line flex flex-wrap justify-between items-center gap-4 eyebrow text-[10px] text-mute relative bg-paper-2">
