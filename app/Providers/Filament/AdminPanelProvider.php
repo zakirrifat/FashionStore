@@ -2,6 +2,13 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Login;
+use App\Http\Controllers\AdminAlertController;
+use App\Http\Middleware\AdminIdleTimeout;
+use App\Http\Middleware\BlockLockedAccounts;
+use App\Http\Middleware\SecurityHeaders;
+use App\Livewire\AdminNotificationBell;
+use App\Support\Brand;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -17,6 +24,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -27,7 +35,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()            // Filament limits sign-in to 5 attempts per minute
+            // Filament limits sign-in to 5 attempts per minute; our page adds the account lockout.
+            ->login(Login::class)
             ->passwordReset()
             ->profile(isSimple: false) // "Profile": change name, email, password and set up two-step sign-in
             // Two-step sign-in with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…),
@@ -38,17 +47,17 @@ class AdminPanelProvider extends PanelProvider
             )
             ->brandName(config('app.name').' Admin')
             // Uploaded logo (Store settings › Brand); falls back to the name above.
-            ->brandLogo(fn () => \App\Support\Brand::url('logo_dark'))
-            ->darkModeBrandLogo(fn () => \App\Support\Brand::url('logo_light'))
+            ->brandLogo(fn () => Brand::url('logo_dark'))
+            ->darkModeBrandLogo(fn () => Brand::url('logo_light'))
             ->brandLogoHeight('2.5rem')
-            ->favicon(fn () => \App\Support\Brand::url('icon_32') ?? '/favicon.svg')
+            ->favicon(fn () => Brand::url('icon_32') ?? '/favicon.svg')
             ->colors([
                 'primary' => Color::Zinc,
             ])
             // Bell in the top bar (see App\Services\AdminNotifier); red while there are unread alerts.
-            ->databaseNotifications(livewireComponent: \App\Livewire\AdminNotificationBell::class)
+            ->databaseNotifications(livewireComponent: AdminNotificationBell::class)
             ->databaseNotificationsPolling('30s')
-            ->authenticatedRoutes(fn () => \Illuminate\Support\Facades\Route::post('alerts/open', \App\Http\Controllers\AdminAlertController::class)
+            ->authenticatedRoutes(fn () => Route::post('alerts/open', AdminAlertController::class)
                 ->name('alerts.open'))
             ->navigationGroups(['Catalogue', 'Sales', 'Content', 'People', 'Settings'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -70,12 +79,14 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
-                \App\Http\Middleware\SecurityHeaders::class,
+                SecurityHeaders::class,
             ])
             ->authMiddleware([
                 Authenticate::class,
             ])
             // Sign out after config('app.admin_idle_timeout') idle minutes; persistent so it also runs on Livewire requests.
-            ->authMiddleware([\App\Http\Middleware\AdminIdleTimeout::class], isPersistent: true);
+            ->authMiddleware([AdminIdleTimeout::class], isPersistent: true)
+            // A locked account is signed out on its next admin request, including Livewire requests.
+            ->authMiddleware([BlockLockedAccounts::class], isPersistent: true);
     }
 }

@@ -76,6 +76,11 @@ return [
     // Minutes an admin panel session may sit idle before staff are signed out (0 turns it off).
     'admin_idle_timeout' => (int) env('ADMIN_IDLE_TIMEOUT', 30),
 
+    // Team accounts are locked after this many wrong passwords / authenticator codes (combined).
+    // Failures older than the decay window stop counting; a lock lasts until an admin unlocks it.
+    'admin_lockout_attempts' => (int) env('ADMIN_LOCKOUT_ATTEMPTS', 5),
+    'admin_lockout_decay_hours' => (int) env('ADMIN_LOCKOUT_DECAY_HOURS', 24),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

@@ -9,8 +9,10 @@ use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class UsersTable
 {
@@ -27,13 +29,35 @@ class UsersTable
                     ->color(fn (string $state) => $state === 'admin' ? 'danger' : 'warning'),
                 IconColumn::make('two_step')->label('Two-step sign-in')->boolean()
                     ->state(fn (User $r) => filled($r->app_authentication_secret)),
+                TextColumn::make('locked_at')->label('Status')->badge()
+                    ->state(fn (User $r) => $r->isLocked() ? 'Locked' : 'Active')
+                    ->color(fn (string $state) => $state === 'Locked' ? 'danger' : 'success')
+                    ->tooltip(fn (User $r) => $r->isLocked()
+                        ? 'Locked '.$r->locked_at->diffForHumans().' after failed '.($r->locked_reason === '2fa' ? 'authenticator codes' : 'passwords')
+                        : null),
                 TextColumn::make('created_at')->label('Added')->date()->sortable(),
             ])
             ->filters([
                 SelectFilter::make('role')->options(['staff' => 'Staff', 'admin' => 'Admin']),
+                Filter::make('locked')->label('Locked accounts only')->toggle()
+                    ->query(fn (Builder $query) => $query->whereNotNull('locked_at')),
             ])
             ->recordActions([
                 EditAction::make(),
+                Action::make('unlock')
+                    ->label('Unlock')
+                    ->icon('heroicon-o-lock-open')
+                    ->color('success')
+                    ->visible(fn (User $r) => $r->isLocked()
+                        && $r->id !== auth()->id()
+                        && auth()->user() instanceof User && auth()->user()->isAdmin() && ! auth()->user()->isLocked())
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (User $r) => 'Unlock '.$r->name.'?')
+                    ->modalDescription('They were locked out after too many failed sign-in attempts. Make sure it was really them (not someone guessing their password) before unlocking.')
+                    ->action(function (User $r) {
+                        $r->unlock(auth()->user()->name.' (#'.auth()->id().')');
+                        Notification::make()->success()->title('Account unlocked')->send();
+                    }),
                 Action::make('reset2fa')
                     ->label('Reset two-step')
                     ->icon('heroicon-o-key')

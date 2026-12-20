@@ -6,6 +6,10 @@ use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\PriceEnquiry;
 use App\Models\User;
+use App\Monitoring\Alert;
+use App\Monitoring\AlertManager;
+use App\Monitoring\RequestContext;
+use App\Monitoring\Severity;
 use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Notifications\DatabaseNotification as FilamentDatabaseNotification;
@@ -97,6 +101,38 @@ class AdminNotifier
     }
 
     /**
+     * A team account was locked after too many failed sign-ins: bell alert for the other admins
+     * (only they can unlock it) and a Telegram alert.
+     */
+    public static function accountLocked(User $user): void
+    {
+        self::safely(function () use ($user) {
+            $key = 'locked:'.$user->id;
+            $message = self::message($key, Notification::make()
+                ->title(e($user->name).'’s account was locked')
+                ->body(e($user->email.' · too many failed sign-in attempts ('.($user->locked_reason === '2fa' ? 'authenticator code' : 'password').'). Unlock it under People › Users.'))
+                ->icon('heroicon-o-lock-closed')
+                ->iconColor('danger')
+                ->actions([self::open($key)]));
+
+            foreach (User::where('role', 'admin')->whereKeyNot($user->id)->get() as $admin) {
+                $admin->notifyNow(new FilamentDatabaseNotification($message));
+            }
+        });
+
+        self::safely(fn () => app(AlertManager::class)->send(
+            Alert::make('security.admin_locked', Severity::Critical, 'Team account locked after repeated failed sign-ins', RequestContext::source())
+                ->field('Account', $user->name.' (#'.$user->id.', '.$user->role.')')
+                ->field('Email', $user->email)
+                ->field('Reason', $user->locked_reason === '2fa' ? 'wrong authenticator / recovery codes' : 'wrong passwords')
+                ->field('Failed attempts', $user->failed_login_attempts)
+                ->field('IP', RequestContext::ip())
+                ->field('Device', RequestContext::device())
+                ->field('Unlock', 'People › Users › Unlock, or: php artisan admin:unlock '.$user->email)
+        ));
+    }
+
+    /**
      * One alert per customer per day, updated in place.
      * Adding an item brings it back as unread; removing one only corrects the text.
      */
@@ -181,7 +217,7 @@ class AdminNotifier
     /** Where an alert leads, or null if the key isn't a valid alert. */
     public static function urlFor(string $key): ?string
     {
-        if (! preg_match('/^(enquiry|order|message|wishlist):(\d+)(?::\d{4}-\d{2}-\d{2})?$/D', $key, $m)) {
+        if (! preg_match('/^(enquiry|order|message|wishlist|locked):(\d+)(?::\d{4}-\d{2}-\d{2})?$/D', $key, $m)) {
             return null;
         }
         if (($m[1] === 'wishlist') !== (substr_count($key, ':') === 2)) {
@@ -193,6 +229,7 @@ class AdminNotifier
             'order' => route('filament.admin.resources.orders.view', ['record' => $m[2]], false),
             'message' => route('filament.admin.resources.contact-messages.index', ['tableAction' => 'view', 'tableActionRecord' => $m[2]], false),
             'wishlist' => route('filament.admin.resources.customers.edit', ['record' => $m[2], 'relation' => 1], false),
+            'locked' => route('filament.admin.resources.users.index', ['filters' => ['locked' => ['isActive' => true]]], false),
         };
     }
 

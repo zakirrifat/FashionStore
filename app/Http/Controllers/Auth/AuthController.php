@@ -46,8 +46,12 @@ class AuthController extends Controller
         // (One password check on every path, so timing doesn't show which emails are staff.)
         $provider = Auth::getProvider();
         $user = $provider->retrieveByCredentials($credentials);
+        // Wrong passwords here count toward the team-account lockout too; a locked account gets the
+        // same error as a wrong password (no hint that it is a team account) and is not sent on.
         if ($user instanceof User && $user->isStaff()) {
-            if ($provider->validateCredentials($user, $credentials)) {
+            $validPassword = $provider->validateCredentials($user, $credentials);
+
+            if ($validPassword && ! $user->isLocked()) {
                 RateLimiter::clear($throttleKey);
                 Notification::make()
                     ->title('Team accounts sign in here')
@@ -58,6 +62,9 @@ class AuthController extends Controller
                 return redirect()->route('filament.admin.auth.login');
             }
 
+            if (! $validPassword) {
+                $user->recordFailedLogin('password');
+            }
             event(new Failed(Auth::getDefaultDriver(), $user, $credentials));
             RateLimiter::hit($throttleKey, 60);
 
