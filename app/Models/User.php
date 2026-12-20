@@ -180,6 +180,19 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $lockedNow;
     }
 
+    /** Failed sign-ins still allowed before the account locks (counts within the decay window only). */
+    public function remainingLoginAttempts(): int
+    {
+        if ($this->isLocked()) {
+            return 0;
+        }
+
+        $decayHours = max(1, (int) config('app.admin_lockout_decay_hours', 24));
+        $counted = $this->last_failed_login_at?->gte(now()->subHours($decayHours)) ? $this->failed_login_attempts : 0;
+
+        return max(0, max(1, (int) config('app.admin_lockout_attempts', 5)) - $counted);
+    }
+
     /** After a successful admin sign-in: forget earlier failures. */
     public function clearFailedLogins(): void
     {

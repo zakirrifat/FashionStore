@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Filament\Auth\Login;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
+use App\Monitoring\Alert;
+use App\Monitoring\AlertManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -161,6 +163,42 @@ class AdminLockoutTest extends TestCase
         $this->assertTrue($admin->isLocked());
         $this->assertSame('2fa', $admin->locked_reason);
         $this->assertGuest();
+    }
+
+    public function test_a_wrong_code_says_how_many_attempts_are_left(): void
+    {
+        $this->withAuthenticator($this->admin);
+        $this->wrongPasswords(2);
+
+        $page = $this->signIn('right-password');
+        $page->set('data.multiFactor.app.code', $this->wrongCode())->call('authenticate')
+            ->assertHasErrors(['data.multiFactor.app.code'])
+            ->assertSee('2 attempts left before this account is locked.');
+
+        $page->set('data.multiFactor.app.code', $this->wrongCode())->call('authenticate')
+            ->assertSee('1 attempt left before this account is locked.');
+    }
+
+    public function test_a_wrong_code_sends_a_telegram_alert(): void
+    {
+        $this->withAuthenticator($this->admin);
+        $alerts = $this->spy(AlertManager::class);
+
+        $this->signIn('right-password')
+            ->set('data.multiFactor.app.code', $this->wrongCode())->call('authenticate');
+
+        $alerts->shouldHaveReceived('send')->withArgs(fn (Alert $alert) => $alert->type === 'security.admin_2fa_failed'
+            && $alert->fields['Failed attempts'] === '1 (locks at 5)'
+            && str_contains($alert->fields['Account'], '#'.$this->admin->id))->once();
+    }
+
+    public function test_the_password_form_mentions_the_limit_for_everyone(): void
+    {
+        Livewire::test(Login::class)->assertSee('Team accounts are locked after 5 failed sign-in attempts.');
+
+        // A wrong password never reveals a count, for team or unknown emails alike.
+        $this->signIn('wrong-password')->assertDontSee('attempts left')->assertDontSee('attempt left');
+        $this->signIn('wrong-password', 'nobody@example.com')->assertDontSee('attempts left');
     }
 
     public function test_wrong_recovery_codes_count_too(): void

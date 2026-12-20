@@ -74,6 +74,8 @@ Switch any of these off with `TELEGRAM_ALERTS_DISABLED` (comma separated; `custo
 | `security.admin_login` | INFO | staff/admin signs in to /admin |
 | `security.admin_new_ip` | WARNING | staff/admin signs in from an IP not seen in 30 days |
 | `security.admin_login_failed` | WARNING | wrong password for a staff/admin account |
+| `security.admin_2fa_failed` | WARNING | wrong authenticator/recovery code after a correct staff/admin password (once per 10 min per account + IP) |
+| `security.admin_locked` | CRITICAL | staff/admin account locked after too many failed sign-ins (unlock: People › Users, or `php artisan admin:unlock`) |
 | `security.admin_password_reset` | WARNING | password reset requested/done for a staff/admin account |
 | `security.unauthorized` | WARNING | /admin refused (403), customer account used on admin sign-in, or ≥ 10 refused requests from one IP |
 | `app.exception` | WARNING | HTTP 500 on a page (once per error location per 15 min) |
