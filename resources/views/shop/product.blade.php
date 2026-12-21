@@ -263,8 +263,8 @@
                x-show="images.length > 1" x-text="(index + 1) + ' / ' + images.length"></p>
             <template x-if="images.length > 1">
                 <div>
-                    <button type="button" class="rail-btn absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 hidden md:grid bg-paper text-[18px] font-semibold" @click.stop="next(-1)" aria-label="Previous">←</button>
-                    <button type="button" class="rail-btn absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 hidden md:grid bg-paper text-[18px] font-semibold" @click.stop="next(1)" aria-label="Next">→</button>
+                    <button type="button" class="rail-btn absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 hidden md:grid bg-paper hover:bg-ink text-[18px] font-semibold" @click.stop="next(-1)" aria-label="Previous">←</button>
+                    <button type="button" class="rail-btn absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 hidden md:grid bg-paper hover:bg-ink text-[18px] font-semibold" @click.stop="next(1)" aria-label="Next">→</button>
                 </div>
             </template>
         </div>
