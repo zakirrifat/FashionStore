@@ -265,7 +265,7 @@
                                 <p class="text-mute mt-3 max-w-md">{{ $d['text'] }}</p>
                             @endif
                         </div>
-                        <a href="{{ $d['link'] }}" class="btn-line w-auto! self-start md:self-auto shrink-0">{{ ($d['button_text'] ?? null) ?: 'Shop the offer' }} →</a>
+                        <a href="{{ $d['link'] }}" class="btn-line w-auto! self-start md:self-auto shrink-0">{{ ($d['button_text'] ?? null) ?: 'Shop the offer' }}</a>
                     </div>
                     <div class="group/offer overflow-hidden" role="region" aria-label="{{ $d['tag'] }}">
                         <div class="marquee flex w-max group-hover/offer:[animation-play-state:paused] motion-reduce:[animation:none]" style="animation-duration: {{ count($run) * $perPhoto }}s">
