@@ -124,8 +124,37 @@ class AdminToolsTest extends TestCase
         $this->get('/p/jean')->assertOk()->assertSee('Size guide — Denim sizes')->assertSee('W27');
 
         $own = SizeGuide::create(['name' => 'Special fit', 'body' => '<p>Runs small</p>']);
-        $product->update(['size_guide_id' => $own->id]);
+        $product->sizeGuides()->attach($own);
         $this->get('/p/jean')->assertSee('Special fit')->assertSee('Runs small')->assertDontSee('W27');
+    }
+
+    public function test_size_guides_show_for_every_colour_even_without_sizes(): void
+    {
+        $top = SizeGuide::create(['name' => 'Knit tops', 'body' => '<p>Chest 90</p>']);
+        $trousers = SizeGuide::create(['name' => 'Knit trousers', 'body' => '<p>Waist 70</p>']);
+        $product = Product::create(['name' => 'Set', 'slug' => 'set', 'style_code' => 'S1', 'price' => 100, 'status' => 'active']);
+        $product->colours()->create(['name' => 'Coffee', 'code' => '1'])->variants()->create(['size' => 'S', 'stock' => 1]);
+        $product->colours()->create(['name' => 'Cream', 'code' => '2']);   // no sizes entered
+
+        // No guide anywhere: both colours link to the general page.
+        foreach (['1', '2'] as $code) {
+            $this->get("/p/set?colour={$code}")->assertOk()
+                ->assertSee('class="label link-u text-mute" target="_blank">Size guide</a>', false);
+        }
+
+        // Several guides picked in the admin show on both colours, in the order picked.
+        $this->actingAs($this->admin());
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
+        Livewire::test(\App\Filament\Resources\Products\Pages\EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm(['sizeGuides' => [$trousers->id, $top->id]])
+            ->call('save')->assertHasNoFormErrors();
+        $this->assertSame([$trousers->id, $top->id], $product->resolveSizeGuides()->pluck('id')->all());
+
+        foreach (['1', '2'] as $code) {
+            $this->get("/p/set?colour={$code}")->assertOk()
+                ->assertSee("\$dispatch('open-size-guide')", false)
+                ->assertSeeInOrder(['Knit trousers', 'Knit tops', 'Waist 70', 'Chest 90']);
+        }
     }
 
     /* ───── CSV import / export ───── */

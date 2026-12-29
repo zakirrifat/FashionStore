@@ -92,12 +92,14 @@ class ProductForm
                                     ->multiple()
                                     ->preload()
                                     ->searchable(),
-                                Select::make('size_guide_id')
-                                    ->label('Size guide')
-                                    ->relationship('sizeGuide', 'name')
+                                Select::make('sizeGuides')
+                                    ->label('Size guides')
+                                    ->relationship('sizeGuides', 'name')
+                                    ->multiple()
                                     ->preload()
+                                    ->searchable()
                                     ->placeholder('From category')
-                                    ->helperText('Only set this if this product fits differently from its category.'),
+                                    ->helperText('Shown for every colour of this product. Pick one or more, or leave empty to use the category’s guide.'),
                             ]),
                         ]),
 

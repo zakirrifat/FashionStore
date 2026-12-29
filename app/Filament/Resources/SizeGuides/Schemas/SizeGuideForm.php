@@ -13,7 +13,7 @@ class SizeGuideForm
     {
         return $schema->columns(1)->components([
             Section::make()
-                ->description('Attach this guide to categories (Catalogue › Categories) or to a single product. Products use their own guide first, then the nearest category’s guide, then the general Size Guide page.')
+                ->description('Attach this guide to categories (Catalogue › Categories) or to single products. A product can have several guides, shown for all its colours. Products use their own guides first, then the nearest category’s guide, then the general Size Guide page.')
                 ->schema([
                     TextInput::make('name')->required()->placeholder('Women’s jeans'),
                     RichEditor::make('body')

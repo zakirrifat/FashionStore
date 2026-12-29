@@ -158,7 +158,7 @@
                     <div class="mt-7" data-reveal style="--d: 350ms" id="sizes">
                         <div class="flex justify-between mb-3">
                             <p class="label">Size <span class="text-mute normal-case tracking-normal font-normal ml-1" x-text="size || ''"></span></p>
-                            @if ($sizeGuide)
+                            @if ($sizeGuides->isNotEmpty())
                                 <button type="button" class="label link-u text-mute" @click="$dispatch('open-size-guide')">Size guide</button>
                             @else
                                 <a href="{{ route('shop.page', 'size-guide') }}" class="label link-u text-mute" target="_blank">Size guide</a>
@@ -175,6 +175,15 @@
                             <span x-show="message" x-text="message"></span>
                             <span x-show="!message && selected && selected.stock <= 3" x-cloak>Only <span x-text="selected?.stock"></span> left in this size</span>
                         </p>
+                    </div>
+                @elseif ($sizeGuides->isNotEmpty() || $product->colours->contains(fn ($c) => $c->variants->isNotEmpty()))
+                    {{-- This colour has no sizes entered yet: the size guide still belongs to the whole product --}}
+                    <div class="mt-7" data-reveal style="--d: 350ms">
+                        @if ($sizeGuides->isNotEmpty())
+                            <button type="button" class="label link-u text-mute" @click="$dispatch('open-size-guide')">Size guide</button>
+                        @else
+                            <a href="{{ route('shop.page', 'size-guide') }}" class="label link-u text-mute" target="_blank">Size guide</a>
+                        @endif
                     </div>
                 @endif
 
@@ -273,8 +282,8 @@
 </div>
 
 {{-- ───── Size guide drawer ───── --}}
-@if ($sizeGuide)
-    <div x-data="{ open: false }" @open-size-guide.window="open = true" @keydown.escape.window="open = false"
+@if ($sizeGuides->isNotEmpty())
+    <div x-data="{ open: false, guide: 0 }" @open-size-guide.window="open = true" @keydown.escape.window="open = false"
          x-show="open" x-cloak class="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label="Size guide"
          x-effect="document.documentElement.style.overflow = open ? 'hidden' : ''">
         <div class="scrim" @click="open = false" x-show="open" x-transition.opacity.duration.400ms></div>
@@ -282,10 +291,22 @@
              x-transition:enter="transition duration-500 ease-[var(--ease-out-quint)]" x-transition:enter-start="translate-x-full"
              x-transition:leave="transition duration-300" x-transition:leave-end="translate-x-full">
             <div class="drawer-head">
-                <span class="label">Size guide — {{ $sizeGuide->name }}</span>
+                <span class="label">Size guide{{ $sizeGuides->count() === 1 ? ' — '.$sizeGuides->first()->name : '' }}</span>
                 <button type="button" class="w-10 h-10 grid place-items-center rounded-full border border-current transition-colors duration-300 hover:bg-red-600 hover:border-red-600 hover:text-white focus-visible:bg-red-600 focus-visible:border-red-600 focus-visible:text-white" @click="open = false" aria-label="Close"><svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
             </div>
-            <div class="flex-1 overflow-y-auto px-6 py-8 rich" data-lenis-prevent>{!! $sizeGuide->bodyHtml() !!}</div>
+            <div class="flex-1 overflow-y-auto px-6 py-8" data-lenis-prevent>
+                @if ($sizeGuides->count() > 1)
+                    <div class="flex flex-wrap gap-1.5 mb-8">
+                        @foreach ($sizeGuides as $guide)
+                            <button type="button" class="chip px-5" @click="guide = {{ $loop->index }}" :class="guide === {{ $loop->index }} && 'is-on'"
+                                    :aria-pressed="(guide === {{ $loop->index }}).toString()">{{ $guide->name }}</button>
+                        @endforeach
+                    </div>
+                @endif
+                @foreach ($sizeGuides as $guide)
+                    <div class="rich" x-show="guide === {{ $loop->index }}" @unless ($loop->first) x-cloak @endunless>{!! $guide->bodyHtml() !!}</div>
+                @endforeach
+            </div>
         </div>
     </div>
 @endif

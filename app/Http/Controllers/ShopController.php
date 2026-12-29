@@ -306,7 +306,7 @@ class ShopController extends Controller
             'colour' => $colour,
             'breadcrumbs' => $category ? $this->breadcrumbs($category) : [],
             'related' => $related,
-            'sizeGuide' => $product->resolveSizeGuide(),
+            'sizeGuides' => $product->resolveSizeGuides(),
         ]);
     }
 

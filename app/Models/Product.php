@@ -35,33 +35,38 @@ class Product extends Model
     protected $fillable = [
         'name', 'slug', 'style_code', 'tagline', 'gender', 'description', 'details',
         'composition', 'care', 'model_info', 'price', 'compare_at_price', 'status',
-        'published_at', 'is_featured', 'seo_title', 'seo_description', 'size_guide_id',
+        'published_at', 'is_featured', 'seo_title', 'seo_description',
     ];
 
-    public function sizeGuide(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function sizeGuides(): BelongsToMany
     {
-        return $this->belongsTo(SizeGuide::class);
+        return $this->belongsToMany(SizeGuide::class);
     }
 
     /**
-     * The size guide to show: the product's own, else the nearest one set on
-     * its categories (checking parents too). Null = use the general Size Guide page.
+     * The size guides to show, for every colour: the product's own (in the order they
+     * were picked), else the nearest one set on its categories (checking parents too).
+     * Empty = use the general Size Guide page.
+     *
+     * @return \Illuminate\Support\Collection<int, SizeGuide>
      */
-    public function resolveSizeGuide(): ?SizeGuide
+    public function resolveSizeGuides(): \Illuminate\Support\Collection
     {
-        if ($this->size_guide_id) {
-            return $this->sizeGuide;
+        $own = $this->sizeGuides()->orderByPivot('id')->get();
+
+        if ($own->isNotEmpty()) {
+            return $own;
         }
 
         foreach ($this->categories()->with('parent.parent')->get() as $category) {
             for ($c = $category, $i = 0; $c && $i < 5; $c = $c->parent, $i++) {
                 if ($c->size_guide_id) {
-                    return SizeGuide::find($c->size_guide_id);
+                    return SizeGuide::whereKey($c->size_guide_id)->get();
                 }
             }
         }
 
-        return null;
+        return collect();
     }
 
     protected function casts(): array
